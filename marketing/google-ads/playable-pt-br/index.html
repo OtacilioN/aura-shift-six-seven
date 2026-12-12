@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="ad.orientation" content="portrait">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Aura Shift: Six Seven</title>
+  <script type="text/javascript" src="https://tpc.googlesyndication.com/pagead/gadgets/html5/api/exitapi.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+      --canvas: #070817;
+      --surface: #151831;
+      --surface-strong: #1d2042;
+      --ink: #050917;
+      --text: #f7f6ff;
+      --muted: #aeb4d3;
+      --cyan: #43e6ff;
+      --magenta: #ff4fa3;
+      --violet: #8b7cff;
+      --gold: #ffd166;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: var(--canvas);
+      color: var(--text);
+      font-family: "Trebuchet MS", "Arial Rounded MT Bold", sans-serif;
+    }
+
+    button {
+      font: inherit;
+    }
+
+    .ad {
+      isolation: isolate;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: max(16px, 4vh) 16px 14px;
+      background:
+        radial-gradient(circle at 50% 34%, rgba(139, 124, 255, 0.24), transparent 34%),
+        radial-gradient(circle at 4% 82%, rgba(67, 230, 255, 0.13), transparent 24%),
+        radial-gradient(circle at 96% 76%, rgba(255, 79, 163, 0.15), transparent 26%),
+        var(--canvas);
+    }
+
+    .ad::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      opacity: 0.28;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 24px 24px;
+      mask-image: linear-gradient(to bottom, transparent, black 26%, black 78%, transparent);
+    }
+
+    .brand {
+      width: min(100%, 420px);
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr);
+      gap: 11px;
+      align-items: center;
+    }
+
+    .brand img {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 10px 28px rgba(0, 0, 0, 0.38);
+    }
+
+    .brand-copy {
+      min-width: 0;
+    }
+
+    .eyebrow {
+      margin: 0 0 2px;
+      color: var(--muted);
+      font-size: clamp(10px, 3vw, 12px);
+      font-weight: 800;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(19px, 5.8vw, 27px);
+      line-height: 1;
+      letter-spacing: -0.03em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .promise {
+      margin: clamp(13px, 3vh, 24px) 0 clamp(9px, 2vh, 16px);
+      text-align: center;
+      font-size: clamp(18px, 6vw, 30px);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 0.98;
+    }
+
+    .promise span {
+      color: var(--cyan);
+      text-shadow: 0 0 24px rgba(67, 230, 255, 0.36);
+    }
+
+    .hud {
+      width: min(100%, 420px);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    .stat {
+      min-width: 0;
+      padding: 9px 12px;
+      border: 1px solid rgba(139, 124, 255, 0.22);
+      border-radius: 13px;
+      background: rgba(21, 24, 49, 0.9);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .stat-label {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.11em;
+      text-transform: uppercase;
+    }
+
+    .stat-value {
+      display: block;
+      margin-top: 1px;
+      font-size: clamp(18px, 5.8vw, 25px);
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .stat-value.aura {
+      color: var(--gold);
+    }
+
+    .arena {
+      position: relative;
+      flex: 1 1 auto;
+      width: min(100%, 420px);
+      min-height: 190px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border: 1px solid rgba(139, 124, 255, 0.52);
+      border-radius: 21px;
+      background:
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.035), transparent 36%),
+        rgba(10, 11, 28, 0.72);
+      box-shadow: 0 18px 60px rgba(0, 0, 0, 0.38), inset 0 0 40px rgba(139, 124, 255, 0.08);
+    }
+
+    .arena::before {
+      content: "";
+      position: absolute;
+      inset: auto -10% -45% -10%;
+      height: 70%;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(139, 124, 255, 0.25), transparent 68%);
+    }
+
+    .orbit {
+      position: absolute;
+      width: min(76vw, 300px);
+      aspect-ratio: 1;
+      border: 1px dashed rgba(174, 180, 211, 0.14);
+      border-radius: 50%;
+      animation: orbit 16s linear infinite;
+    }
+
+    .orbit::before,
+    .orbit::after {
+      content: "";
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      box-shadow: 0 0 14px currentColor;
+    }
+
+    .orbit::before {
+      left: 13%;
+      top: 16%;
+      color: var(--cyan);
+      background: currentColor;
+    }
+
+    .orbit::after {
+      right: 8%;
+      bottom: 22%;
+      color: var(--magenta);
+      background: currentColor;
+    }
+
+    .core {
+      position: relative;
+      z-index: 2;
+      width: min(49vw, 190px);
+      aspect-ratio: 0.92;
+      display: grid;
+      place-items: center;
+      transform: translateY(5px);
+    }
+
+    .body {
+      width: 42%;
+      height: 52%;
+      margin-top: 27%;
+      border: 3px solid #050714;
+      border-radius: 32% 32% 38% 38%;
+      background: linear-gradient(150deg, #23264b, #101228 70%);
+      box-shadow: inset 0 0 18px rgba(139, 124, 255, 0.26), 0 18px 28px rgba(0, 0, 0, 0.34);
+    }
+
+    .face {
+      position: absolute;
+      top: 13%;
+      width: 45%;
+      aspect-ratio: 1;
+      border: 3px solid #050714;
+      border-radius: 45% 48% 52% 44%;
+      background: #f3f0ec;
+      box-shadow: 0 0 0 5px rgba(139, 124, 255, 0.1);
+    }
+
+    .face::before {
+      content: "";
+      position: absolute;
+      left: 26%;
+      top: 35%;
+      width: 9%;
+      height: 18%;
+      border-radius: 50%;
+      background: #101228;
+      box-shadow: 30px 0 0 #101228;
+    }
+
+    .face::after {
+      content: "";
+      position: absolute;
+      left: 35%;
+      bottom: 24%;
+      width: 30%;
+      height: 10%;
+      border-bottom: 3px solid #101228;
+      border-radius: 50%;
+    }
+
+    .shirt {
+      position: absolute;
+      top: 55%;
+      z-index: 4;
+      color: var(--text);
+      font-size: clamp(9px, 3vw, 12px);
+      font-weight: 900;
+      line-height: 0.96;
+      letter-spacing: 0.05em;
+      text-align: center;
+    }
+
+    .hand {
+      position: absolute;
+      z-index: 5;
+      top: 42%;
+      width: 38%;
+      height: 27%;
+      display: grid;
+      place-items: center;
+      border: 3px solid #050714;
+      border-radius: 45% 55% 50% 46%;
+      background: #f2b384;
+      color: var(--ink);
+      font-size: clamp(20px, 7vw, 29px);
+      font-weight: 900;
+      box-shadow: 0 12px 22px rgba(0, 0, 0, 0.3);
+      transition: transform 170ms cubic-bezier(.2, .9, .2, 1.4), box-shadow 170ms ease, background 170ms ease;
+    }
+
+    .hand.six {
+      left: -1%;
+      transform: rotate(-7deg);
+    }
+
+    .hand.seven {
+      right: -1%;
+      transform: rotate(7deg);
+    }
+
+    .arena.phase-six .hand.six {
+      transform: translate(-7px, -8px) rotate(-12deg) scale(1.11);
+      background: var(--cyan);
+      box-shadow: 0 0 34px rgba(67, 230, 255, 0.66);
+    }
+
+    .arena.phase-seven .hand.seven {
+      transform: translate(7px, -8px) rotate(12deg) scale(1.11);
+      background: var(--magenta);
+      box-shadow: 0 0 34px rgba(255, 79, 163, 0.7);
+    }
+
+    .burst {
+      position: absolute;
+      z-index: 1;
+      width: 36px;
+      height: 36px;
+      border: 3px solid var(--gold);
+      border-radius: 50%;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .arena.reward .burst {
+      animation: burst 620ms ease-out;
+    }
+
+    .tap-zone {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      border-radius: inherit;
+      background: transparent;
+      color: transparent;
+      cursor: pointer;
+    }
+
+    .instruction {
+      width: min(100%, 420px);
+      margin: 9px 0 0;
+      min-height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: clamp(12px, 3.6vw, 15px);
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 15px var(--cyan);
+      animation: pulse 1s ease-in-out infinite;
+    }
+
+    .cta {
+      width: min(100%, 420px);
+      min-height: 48px;
+      margin-top: 8px;
+      border: 0;
+      border-radius: 14px;
+      background: var(--cyan);
+      color: var(--ink);
+      font-size: clamp(15px, 4vw, 18px);
+      font-weight: 900;
+      letter-spacing: 0.01em;
+      box-shadow: 0 10px 30px rgba(67, 230, 255, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      cursor: pointer;
+      transition: transform 120ms ease, filter 120ms ease;
+    }
+
+    .cta:active {
+      transform: translateY(2px) scale(0.99);
+      filter: brightness(0.92);
+    }
+
+    .free {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-align: center;
+    }
+
+    @keyframes orbit {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes pulse {
+      50% { opacity: 0.35; transform: scale(0.7); }
+    }
+
+    @keyframes burst {
+      0% { opacity: 0.9; transform: scale(0.2); }
+      100% { opacity: 0; transform: scale(8); }
+    }
+
+    @media (max-height: 560px) {
+      .ad { padding-top: 12px; }
+      .promise { margin: 8px 0 7px; font-size: 21px; }
+      .arena { min-height: 165px; }
+      .instruction { min-height: 24px; margin-top: 5px; }
+      .cta { min-height: 42px; margin-top: 5px; }
+      .free { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 1ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="ad" aria-label="Prévia jogável de Aura Shift: Six Seven">
+    <header class="brand">
+      <img src="app_icon_store_512.png" alt="Ícone do Aura Shift: Six Seven">
+      <div class="brand-copy">
+        <p class="eyebrow">Jogo incremental</p>
+        <h1>Aura Shift: Six Seven</h1>
+      </div>
+    </header>
+
+    <p class="promise">Dois toques. <span>Aura infinita.</span></p>
+
+    <section class="hud" aria-live="polite">
+      <div class="stat">
+        <span class="stat-label">Aura</span>
+        <strong class="stat-value aura" id="auraValue">0</strong>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Próxima fase</span>
+        <strong class="stat-value" id="phaseValue">SIX</strong>
+      </div>
+    </section>
+
+    <section class="arena" id="arena">
+      <div class="orbit" aria-hidden="true"></div>
+      <div class="burst" aria-hidden="true"></div>
+      <div class="core" aria-hidden="true">
+        <div class="body"></div>
+        <div class="face"></div>
+        <div class="shirt">SIX<br>SEVEN</div>
+        <div class="hand six">6</div>
+        <div class="hand seven">7</div>
+      </div>
+      <button class="tap-zone" id="tapZone" type="button" aria-label="Toque para executar a próxima fase do ciclo">Jogar</button>
+    </section>
+
+    <p class="instruction" id="instruction">
+      <span class="pulse-dot" aria-hidden="true"></span>
+      Toque no jogo: SIX, depois SEVEN.
+    </p>
+
+    <button class="cta" id="installButton" type="button">Instalar grátis</button>
+    <p class="free">Sem compras no app • anúncios recompensados opcionais</p>
+  </main>
+
+  <script>
+    (function () {
+      var aura = 0;
+      var nextIsSix = true;
+      var arena = document.getElementById("arena");
+      var auraValue = document.getElementById("auraValue");
+      var phaseValue = document.getElementById("phaseValue");
+      var instruction = document.getElementById("instruction");
+      var tapZone = document.getElementById("tapZone");
+      var installButton = document.getElementById("installButton");
+
+      function resetArenaClasses() {
+        arena.classList.remove("phase-six");
+        arena.classList.remove("phase-seven");
+        arena.classList.remove("reward");
+      }
+
+      function runPhase() {
+        resetArenaClasses();
+
+        if (nextIsSix) {
+          arena.classList.add("phase-six");
+          phaseValue.textContent = "SEVEN";
+          instruction.innerHTML = '<span class="pulse-dot" aria-hidden="true"></span>Agora fecha o ciclo: SEVEN.';
+          nextIsSix = false;
+          return;
+        }
+
+        arena.classList.add("phase-seven");
+        arena.classList.add("reward");
+        aura += 1;
+        auraValue.textContent = String(aura);
+        phaseValue.textContent = "SIX";
+        nextIsSix = true;
+
+        if (aura < 3) {
+          instruction.innerHTML = '<span class="pulse-dot" aria-hidden="true"></span>+' + aura + ' Aura. Repete o ciclo.';
+        } else {
+          instruction.innerHTML = '<span class="pulse-dot" aria-hidden="true"></span>Sua Aura começou. Continua no app.';
+          installButton.textContent = "Continuar farmando Aura";
+        }
+      }
+
+      function openStore() {
+        if (window.ExitApi && typeof window.ExitApi.exit === "function") {
+          window.ExitApi.exit();
+        }
+      }
+
+      tapZone.addEventListener("click", runPhase);
+      installButton.addEventListener("click", openStore);
+    }());
+  </script>
+</body>
+</html>
