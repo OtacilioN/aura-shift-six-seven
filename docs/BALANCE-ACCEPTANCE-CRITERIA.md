@@ -1,6 +1,6 @@
 # Aura Shift: Six Seven — Critérios de Aceitação do Balanceamento
 
-> Status: especificação de `balance-gate-v1` definida para validar `balance-v0.3` com `arith-v1`; aprovação pendente da execução integral em simulador reproduzível.
+> Status: gate `balance-gate-v1` aprovado para validar `balance-v0.3` com `arith-v1`.
 
 ## Regra de decisão
 

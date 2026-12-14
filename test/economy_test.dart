@@ -10,52 +10,58 @@ void main() {
     return GameController.loadForTesting();
   }
 
-  test('Six is non-economic and Seven credits exact base cycle power',
-      () async {
-    final controller = await controllerWith({});
-    controller.tap();
-    expect(controller.available, BigInt.zero);
-    expect(controller.phase, CyclePhase.seven);
-    controller.tap();
-    expect(controller.available, BigInt.one);
-    expect(controller.total, BigInt.one);
-    expect(controller.journey, BigInt.one);
-    controller.dispose();
-  });
+  test(
+    'Six is non-economic and Seven credits exact base cycle power',
+    () async {
+      final controller = await controllerWith({});
+      controller.tap();
+      expect(controller.available, BigInt.zero);
+      expect(controller.phase, CyclePhase.seven);
+      controller.tap();
+      expect(controller.available, BigInt.one);
+      expect(controller.total, BigInt.one);
+      expect(controller.journey, BigInt.one);
+      controller.dispose();
+    },
+  );
 
-  test('cost is calculated independently from the base at each level',
-      () async {
-    final controller = await controllerWith({});
-    final root = upgrades.firstWhere((u) => u.id == 'ITEM-A-01');
-    expect(controller.price(root, 0), BigInt.from(270));
-    expect(controller.price(root, 1), BigInt.from(311));
-    expect(controller.price(root, 2), BigInt.from(358));
-    controller.dispose();
-  });
+  test(
+    'cost is calculated independently from the base at each level',
+    () async {
+      final controller = await controllerWith({});
+      final root = upgrades.firstWhere((u) => u.id == 'ITEM-A-01');
+      expect(controller.price(root, 0), BigInt.from(270));
+      expect(controller.price(root, 1), BigInt.from(311));
+      expect(controller.price(root, 2), BigInt.from(358));
+      controller.dispose();
+    },
+  );
 
-  test('batch quotes use cumulative cost and MAX reports exact quantity',
-      () async {
-    final root = upgrades.firstWhere((u) => u.id == 'ITEM-A-01');
-    final controller = await controllerWith({
-      'available': '581',
-      'total': '581',
-      'levels': {'TECH-01': 1},
-    });
+  test(
+    'batch quotes use cumulative cost and MAX reports exact quantity',
+    () async {
+      final root = upgrades.firstWhere((u) => u.id == 'ITEM-A-01');
+      final controller = await controllerWith({
+        'available': '581',
+        'total': '581',
+        'levels': {'TECH-01': 1},
+      });
 
-    final ten = controller.purchaseQuote(root, 10);
-    expect(ten.cost, BigInt.from(5487));
-    expect(ten.affordable, isFalse);
+      final ten = controller.purchaseQuote(root, 10);
+      expect(ten.cost, BigInt.from(5487));
+      expect(ten.affordable, isFalse);
 
-    final max = controller.purchaseQuote(root, -1);
-    expect(max.quantity, 2);
-    expect(max.cost, BigInt.from(581));
-    expect(max.affordable, isTrue);
+      final max = controller.purchaseQuote(root, -1);
+      expect(max.quantity, 2);
+      expect(max.cost, BigInt.from(581));
+      expect(max.affordable, isTrue);
 
-    expect(controller.buy(root, -1), isTrue);
-    expect(controller.level(root.id), 2);
-    expect(controller.available, BigInt.zero);
-    controller.dispose();
-  });
+      expect(controller.buy(root, -1), isTrue);
+      expect(controller.level(root.id), 2);
+      expect(controller.available, BigInt.zero);
+      controller.dispose();
+    },
+  );
 
   test('zero quantity is rejected instead of behaving like MAX', () async {
     final root = upgrades.firstWhere((u) => u.id == 'ITEM-A-01');
@@ -75,37 +81,39 @@ void main() {
     controller.dispose();
   });
 
-  test('batch purchase enforces the exact cumulative ten-level boundary',
-      () async {
-    final root = upgrades.firstWhere((u) => u.id == 'ITEM-A-01');
-    final below = await controllerWith({
-      'available': '5486',
-      'total': '5486',
-      'journey': '5486',
-      'levels': {'TECH-01': 1},
-    });
-    expect(below.buy(root, 10), isFalse);
-    expect(below.available, BigInt.from(5486));
-    expect(below.total, BigInt.from(5486));
-    expect(below.journey, BigInt.from(5486));
-    expect(below.level(root.id), 0);
-    expect(below.appearances, isEmpty);
-    below.dispose();
+  test(
+    'batch purchase enforces the exact cumulative ten-level boundary',
+    () async {
+      final root = upgrades.firstWhere((u) => u.id == 'ITEM-A-01');
+      final below = await controllerWith({
+        'available': '5486',
+        'total': '5486',
+        'journey': '5486',
+        'levels': {'TECH-01': 1},
+      });
+      expect(below.buy(root, 10), isFalse);
+      expect(below.available, BigInt.from(5486));
+      expect(below.total, BigInt.from(5486));
+      expect(below.journey, BigInt.from(5486));
+      expect(below.level(root.id), 0);
+      expect(below.appearances, isEmpty);
+      below.dispose();
 
-    final exact = await controllerWith({
-      'available': '5487',
-      'total': '5487',
-      'journey': '5487',
-      'levels': {'TECH-01': 1},
-    });
-    expect(exact.buy(root, 10), isTrue);
-    expect(exact.available, BigInt.zero);
-    expect(exact.total, BigInt.from(5487));
-    expect(exact.journey, BigInt.from(5487));
-    expect(exact.level(root.id), 10);
-    expect(exact.appearances, contains(root.id));
-    exact.dispose();
-  });
+      final exact = await controllerWith({
+        'available': '5487',
+        'total': '5487',
+        'journey': '5487',
+        'levels': {'TECH-01': 1},
+      });
+      expect(exact.buy(root, 10), isTrue);
+      expect(exact.available, BigInt.zero);
+      expect(exact.total, BigInt.from(5487));
+      expect(exact.journey, BigInt.from(5487));
+      expect(exact.level(root.id), 10);
+      expect(exact.appearances, contains(root.id));
+      exact.dispose();
+    },
+  );
 
   test('MAX quote is disabled when the next level is unaffordable', () async {
     final root = upgrades.firstWhere((u) => u.id == 'ITEM-A-01');
@@ -122,33 +130,31 @@ void main() {
     controller.dispose();
   });
 
-  test('Convergence exposes and evaluates all branch requirements separately',
-      () async {
-    final convergence = upgrades.firstWhere((u) => u.id == 'ITEM-CONV-01');
-    final controller = await controllerWith({
-      'total': '1000',
-      'levels': {
-        'ITEM-A-01': 10,
-        'ITEM-B-01': 10,
-        'ITEM-C-01': 9,
-      },
-    });
+  test(
+    'Convergence exposes and evaluates all branch requirements separately',
+    () async {
+      final convergence = upgrades.firstWhere((u) => u.id == 'ITEM-CONV-01');
+      final controller = await controllerWith({
+        'total': '1000',
+        'levels': {'ITEM-A-01': 10, 'ITEM-B-01': 10, 'ITEM-C-01': 9},
+      });
 
-    final requirements = controller.requirementsFor(convergence);
-    expect(requirements, hasLength(4));
-    expect(requirements.where(controller.requirementMet), hasLength(3));
-    expect(controller.isUnlocked(convergence), isFalse);
-    expect(
-      requirements
-          .where((requirement) => !controller.requirementMet(requirement))
-          .single
-          .upgradeId,
-      'ITEM-C-01',
-    );
-    controller.dispose();
-  });
+      final requirements = controller.requirementsFor(convergence);
+      expect(requirements, hasLength(4));
+      expect(requirements.where(controller.requirementMet), hasLength(3));
+      expect(controller.isUnlocked(convergence), isFalse);
+      expect(
+        requirements
+            .where((requirement) => !controller.requirementMet(requirement))
+            .single
+            .upgradeId,
+        'ITEM-C-01',
+      );
+      controller.dispose();
+    },
+  );
 
-  test('Techniques use the balance-v0.3 base contributions', () async {
+  test('Techniques use the current base contributions', () async {
     expect(
       upgrades.where((upgrade) => upgrade.isTechnique).map((u) => u.base20),
       [
@@ -188,7 +194,7 @@ void main() {
     final controller = await controllerWith({
       'journey': '1000000000000000',
       'total': '1000000000000000',
-      'multiplier': 100
+      'multiplier': 100,
     });
     expect(controller.canAscend, isTrue);
     controller.ascend();
@@ -199,56 +205,62 @@ void main() {
     controller.dispose();
   });
 
-  test('Ascension uses cumulative sacrificed Aura with diminishing returns',
-      () async {
-    final secondAscension = await controllerWith({
-      'journey': '1000000000000000',
-      'total': '2000000000000000',
-      'multiplier': '200',
-      'ascensions': 1,
-    });
-    expect(secondAscension.ascensionAura, BigInt.parse('1000000000000000'));
-    expect(secondAscension.ascensionGain(), BigInt.from(41));
-    secondAscension.ascend();
-    expect(secondAscension.multiplier, BigInt.from(241));
-    expect(secondAscension.ascensionAura, BigInt.parse('2000000000000000'));
-    secondAscension.dispose();
-
-    const expectedMultipliers = [
-      200,
-      241,
-      273,
-      300,
-      323,
-      344,
-      364,
-      382,
-      400,
-      416
-    ];
-    for (var ascension = 1;
-        ascension <= expectedMultipliers.length;
-        ascension++) {
-      final previousAura =
-          BigInt.from(ascension - 1) * BigInt.parse('1000000000000000');
-      final previousMultiplier =
-          ascension == 1 ? 100 : expectedMultipliers[ascension - 2];
-      final controller = await controllerWith({
+  test(
+    'Ascension uses cumulative sacrificed Aura with diminishing returns',
+    () async {
+      final secondAscension = await controllerWith({
         'journey': '1000000000000000',
-        'total': '${BigInt.from(ascension) * BigInt.parse('1000000000000000')}',
-        'multiplier': '$previousMultiplier',
-        'ascensions': ascension - 1,
-        'ascensionAura': '$previousAura',
+        'total': '2000000000000000',
+        'multiplier': '200',
+        'ascensions': 1,
       });
-      controller.ascend();
-      expect(
-        controller.multiplier,
-        BigInt.from(expectedMultipliers[ascension - 1]),
-        reason: 'unexpected multiplier after Ascension $ascension',
-      );
-      controller.dispose();
-    }
-  });
+      expect(secondAscension.ascensionAura, BigInt.parse('1000000000000000'));
+      expect(secondAscension.ascensionGain(), BigInt.from(41));
+      secondAscension.ascend();
+      expect(secondAscension.multiplier, BigInt.from(241));
+      expect(secondAscension.ascensionAura, BigInt.parse('2000000000000000'));
+      secondAscension.dispose();
+
+      const expectedMultipliers = [
+        200,
+        241,
+        273,
+        300,
+        323,
+        344,
+        364,
+        382,
+        400,
+        416,
+      ];
+      for (
+        var ascension = 1;
+        ascension <= expectedMultipliers.length;
+        ascension++
+      ) {
+        final previousAura =
+            BigInt.from(ascension - 1) * BigInt.parse('1000000000000000');
+        final previousMultiplier = ascension == 1
+            ? 100
+            : expectedMultipliers[ascension - 2];
+        final controller = await controllerWith({
+          'journey': '1000000000000000',
+          'total':
+              '${BigInt.from(ascension) * BigInt.parse('1000000000000000')}',
+          'multiplier': '$previousMultiplier',
+          'ascensions': ascension - 1,
+          'ascensionAura': '$previousAura',
+        });
+        controller.ascend();
+        expect(
+          controller.multiplier,
+          BigInt.from(expectedMultipliers[ascension - 1]),
+          reason: 'unexpected multiplier after Ascension $ascension',
+        );
+        controller.dispose();
+      }
+    },
+  );
 
   test('Ascension reward is invariant to partitioning the same Aura', () async {
     final oneLongJourney = await controllerWith({
@@ -274,51 +286,55 @@ void main() {
     fourthShortJourney.dispose();
   });
 
-  test('legacy repeated-Ascension saves migrate to the cumulative curve',
-      () async {
-    final controller = await controllerWith({
-      'available': '0',
-      'journey': '0',
-      'total': '10000000000000000',
-      'multiplier': '1100',
-      'ascensions': 10,
-    });
+  test(
+    'legacy repeated-Ascension saves migrate to the cumulative curve',
+    () async {
+      final controller = await controllerWith({
+        'available': '0',
+        'journey': '0',
+        'total': '10000000000000000',
+        'multiplier': '1100',
+        'ascensions': 10,
+      });
 
-    expect(controller.ascensionAura, BigInt.parse('10000000000000000'));
-    expect(controller.multiplier, BigInt.from(416));
+      expect(controller.ascensionAura, BigInt.parse('10000000000000000'));
+      expect(controller.multiplier, BigInt.from(416));
 
-    final exported =
-        jsonDecode(controller.exportState()) as Map<String, dynamic>;
-    expect(exported['balanceVersion'], balanceVersion);
-    expect(exported['ascensionAura'], '10000000000000000');
-    controller.dispose();
+      final exported =
+          jsonDecode(controller.exportState()) as Map<String, dynamic>;
+      expect(exported['balanceVersion'], balanceVersion);
+      expect(exported['ascensionAura'], '10000000000000000');
+      controller.dispose();
 
-    final longerJourneys = await controllerWith({
-      'total': '8000000000000000',
-      'multiplier': '500',
-      'ascensions': 2,
-    });
-    expect(longerJourneys.ascensionAura, BigInt.parse('8000000000000000'));
-    expect(longerJourneys.multiplier, BigInt.from(382));
-    longerJourneys.dispose();
-  });
+      final longerJourneys = await controllerWith({
+        'total': '8000000000000000',
+        'multiplier': '500',
+        'ascensions': 2,
+      });
+      expect(longerJourneys.ascensionAura, BigInt.parse('8000000000000000'));
+      expect(longerJourneys.multiplier, BigInt.from(382));
+      longerJourneys.dispose();
+    },
+  );
 
   test('balance-v0.1 backups remain importable and migrate once', () async {
     final controller = await controllerWith({});
-    final imported = await controller.restoreState(jsonEncode({
-      'saveVersion': 1,
-      'arithVersion': 'arith-v1',
-      'balanceVersion': 'balance-v0.1',
-      'available': '123',
-      'journey': '456',
-      'total': '2000000000000456',
-      'remainder': '999',
-      'multiplier': '300',
-      'ascensions': 2,
-      'levels': {'TECH-01': 2},
-      'appearances': ['ITEM-A-01'],
-      'achievements': ['ACH-V-01'],
-    }));
+    final imported = await controller.restoreState(
+      jsonEncode({
+        'saveVersion': 1,
+        'arithVersion': 'arith-v1',
+        'balanceVersion': 'balance-v0.1',
+        'available': '123',
+        'journey': '456',
+        'total': '2000000000000456',
+        'remainder': '999',
+        'multiplier': '300',
+        'ascensions': 2,
+        'levels': {'TECH-01': 2},
+        'appearances': ['ITEM-A-01'],
+        'achievements': ['ACH-V-01'],
+      }),
+    );
 
     expect(imported, isTrue);
     expect(controller.ascensionAura, BigInt.parse('2000000000000000'));
@@ -338,67 +354,76 @@ void main() {
     controller.dispose();
   });
 
-  test('balance-v0.2 backups remain importable and migrate to balance-v0.3',
-      () async {
-    final controller = await controllerWith({});
-    final imported = await controller.restoreState(jsonEncode({
-      'saveVersion': 1,
-      'arithVersion': 'arith-v1',
-      'balanceVersion': 'balance-v0.2',
-      'available': '123',
-      'journey': '456',
-      'total': '2000000000000456',
-      'remainder': '999',
-      'multiplier': '241',
-      'ascensions': 2,
-      'ascensionAura': '2000000000000000',
-      'levels': {'TECH-03': 2},
-    }));
+  test(
+    'balance-v0.2 backups remain importable and migrate to balance-v0.3',
+    () async {
+      final controller = await controllerWith({});
+      final imported = await controller.restoreState(
+        jsonEncode({
+          'saveVersion': 1,
+          'arithVersion': 'arith-v1',
+          'balanceVersion': 'balance-v0.2',
+          'available': '123',
+          'journey': '456',
+          'total': '2000000000000456',
+          'remainder': '999',
+          'multiplier': '241',
+          'ascensions': 2,
+          'ascensionAura': '2000000000000000',
+          'levels': {'TECH-03': 2},
+        }),
+      );
 
-    expect(imported, isTrue);
-    expect(controller.available, BigInt.from(123));
-    expect(controller.journey, BigInt.from(456));
-    expect(controller.total, BigInt.parse('2000000000000456'));
-    expect(controller.remainder, BigInt.from(999));
-    expect(controller.ascensionAura, BigInt.parse('2000000000000000'));
-    expect(controller.multiplier, BigInt.from(241));
-    expect(controller.level('TECH-03'), 2);
-    expect(controller.power20, BigInt.from(20020));
-    expect(
-      (jsonDecode(controller.exportState())
-          as Map<String, dynamic>)['balanceVersion'],
-      balanceVersion,
-    );
-    controller.dispose();
-  });
+      expect(imported, isTrue);
+      expect(controller.available, BigInt.from(123));
+      expect(controller.journey, BigInt.from(456));
+      expect(controller.total, BigInt.parse('2000000000000456'));
+      expect(controller.remainder, BigInt.from(999));
+      expect(controller.ascensionAura, BigInt.parse('2000000000000000'));
+      expect(controller.multiplier, BigInt.from(241));
+      expect(controller.level('TECH-03'), 2);
+      expect(controller.power20, BigInt.from(20020));
+      expect(
+        (jsonDecode(controller.exportState())
+            as Map<String, dynamic>)['balanceVersion'],
+        balanceVersion,
+      );
+      controller.dispose();
+    },
+  );
 
-  test('current-balance backups require their canonical Ascension pool',
-      () async {
-    final controller = await controllerWith({
-      'available': '7',
-      'journey': '7',
-      'total': '7',
-    });
-    final before = jsonDecode(controller.exportState()) as Map<String, dynamic>
-      ..remove('exportedAt');
-    final imported = await controller.restoreState(jsonEncode({
-      'saveVersion': 1,
-      'arithVersion': 'arith-v1',
-      'balanceVersion': balanceVersion,
-      'available': '0',
-      'journey': '0',
-      'total': '2000000000000000',
-      'remainder': '0',
-      'multiplier': '241',
-      'ascensions': 2,
-    }));
-    final after = jsonDecode(controller.exportState()) as Map<String, dynamic>
-      ..remove('exportedAt');
+  test(
+    'current-balance backups require their canonical Ascension pool',
+    () async {
+      final controller = await controllerWith({
+        'available': '7',
+        'journey': '7',
+        'total': '7',
+      });
+      final before =
+          jsonDecode(controller.exportState()) as Map<String, dynamic>
+            ..remove('exportedAt');
+      final imported = await controller.restoreState(
+        jsonEncode({
+          'saveVersion': 1,
+          'arithVersion': 'arith-v1',
+          'balanceVersion': balanceVersion,
+          'available': '0',
+          'journey': '0',
+          'total': '2000000000000000',
+          'remainder': '0',
+          'multiplier': '241',
+          'ascensions': 2,
+        }),
+      );
+      final after = jsonDecode(controller.exportState()) as Map<String, dynamic>
+        ..remove('exportedAt');
 
-    expect(imported, isFalse);
-    expect(after, before);
-    controller.dispose();
-  });
+      expect(imported, isFalse);
+      expect(after, before);
+      controller.dispose();
+    },
+  );
 
   test('cumulative Ascension square-root boundaries are exact', () async {
     final below = await controllerWith({
@@ -417,58 +442,65 @@ void main() {
   });
 
   test(
-      'offline base is credited once and its bonus is a separate idempotent transaction',
-      () async {
-    final controller = await controllerWith({
-      'offlineAt': DateTime.now().millisecondsSinceEpoch -
-          const Duration(hours: 12).inMilliseconds,
-      'offlineRate': '26800',
-      'remainder': '0',
-    });
-    controller.resume();
-    expect(controller.available, BigInt.from(385920));
-    expect(controller.returnBonusAvailable, isTrue);
-    expect(controller.resolveReturnBonus(rewarded: true), isTrue);
-    expect(controller.available, BigInt.from(463104));
-    expect(controller.resolveReturnBonus(rewarded: true), isFalse);
-    controller.dispose();
-  });
+    'offline base is credited once and its bonus is a separate idempotent transaction',
+    () async {
+      final controller = await controllerWith({
+        'offlineAt':
+            DateTime.now().millisecondsSinceEpoch -
+            const Duration(hours: 12).inMilliseconds,
+        'offlineRate': '26800',
+        'remainder': '0',
+      });
+      controller.resume();
+      expect(controller.available, BigInt.from(385920));
+      expect(controller.returnBonusAvailable, isTrue);
+      expect(controller.resolveReturnBonus(rewarded: true), isTrue);
+      expect(controller.available, BigInt.from(463104));
+      expect(controller.resolveReturnBonus(rewarded: true), isFalse);
+      controller.dispose();
+    },
+  );
 
-  test('balance migration preserves the frozen offline-rate snapshot',
-      () async {
-    final controller = await controllerWith({
-      'offlineAt': DateTime.now().millisecondsSinceEpoch -
-          const Duration(hours: 12).inMilliseconds,
-      'offlineRate': '26800',
-      'multiplier': '1100',
-      'ascensions': 10,
-      'total': '10000000000000000',
-      'remainder': '0',
-    });
+  test(
+    'balance migration preserves the frozen offline-rate snapshot',
+    () async {
+      final controller = await controllerWith({
+        'offlineAt':
+            DateTime.now().millisecondsSinceEpoch -
+            const Duration(hours: 12).inMilliseconds,
+        'offlineRate': '26800',
+        'multiplier': '1100',
+        'ascensions': 10,
+        'total': '10000000000000000',
+        'remainder': '0',
+      });
 
-    expect(controller.multiplier, BigInt.from(416));
-    expect(controller.available, BigInt.from(385920));
-    expect(controller.returnBonusAvailable, isTrue);
-    controller.dispose();
-  });
+      expect(controller.multiplier, BigInt.from(416));
+      expect(controller.available, BigInt.from(385920));
+      expect(controller.returnBonusAvailable, isTrue);
+      controller.dispose();
+    },
+  );
 
-  test('Complement spends only the quoted balance and never creates Total Aura',
-      () async {
-    final controller = await controllerWith({
-      'available': '200',
-      'journey': '500',
-      'total': '500',
-      'levels': {'TECH-01': 1},
-    });
-    final root = upgrades.firstWhere((u) => u.id == 'ITEM-A-01');
-    final quote = controller.beginComplement(root);
-    expect(quote, isNotNull);
-    expect(quote!.missing, BigInt.from(70));
-    expect(controller.redeemComplement(quote, rewarded: true), isTrue);
-    expect(controller.available, BigInt.zero);
-    expect(controller.total, BigInt.from(500));
-    expect(controller.journey, BigInt.from(500));
-    expect(controller.level(root.id), 1);
-    controller.dispose();
-  });
+  test(
+    'Complement spends only the quoted balance and never creates Total Aura',
+    () async {
+      final controller = await controllerWith({
+        'available': '200',
+        'journey': '500',
+        'total': '500',
+        'levels': {'TECH-01': 1},
+      });
+      final root = upgrades.firstWhere((u) => u.id == 'ITEM-A-01');
+      final quote = controller.beginComplement(root);
+      expect(quote, isNotNull);
+      expect(quote!.missing, BigInt.from(70));
+      expect(controller.redeemComplement(quote, rewarded: true), isTrue);
+      expect(controller.available, BigInt.zero);
+      expect(controller.total, BigInt.from(500));
+      expect(controller.journey, BigInt.from(500));
+      expect(controller.level(root.id), 1);
+      controller.dispose();
+    },
+  );
 }

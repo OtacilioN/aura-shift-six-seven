@@ -204,8 +204,9 @@ class ArtCatalog {
   /// runtime path and must never make the playable catalog fail to load.
   static ArtCatalog fromJson(String source) {
     final decoded = jsonDecode(source);
-    final schemaVersion =
-        decoded is Map<String, dynamic> ? decoded['schemaVersion'] : null;
+    final schemaVersion = decoded is Map<String, dynamic>
+        ? decoded['schemaVersion']
+        : null;
     if (decoded is! Map<String, dynamic> ||
         (schemaVersion != 'art-manifest-v1' &&
             schemaVersion != 'art-approved-manifest-v1') ||
@@ -230,7 +231,8 @@ class ArtCatalog {
       if (runtimeIncluded == false) continue;
       if (approvedManifest && entry['status'] != 'approved') {
         throw FormatException(
-            'Runtime art is not approved: ${entry['manifestId']}');
+          'Runtime art is not approved: ${entry['manifestId']}',
+        );
       }
 
       final record = ArtAssetRecord.fromJson(entry);
@@ -331,10 +333,10 @@ abstract final class AuraArtSelection {
       '03' => const <String>['form_03_ambient'],
       '04' => const <String>['form_04_skyline'],
       '05' => const <String>[
-          'form_05_ground_link',
-          'form_05_horizon_link',
-          'form_05_halo',
-        ],
+        'form_05_ground_link',
+        'form_05_horizon_link',
+        'form_05_halo',
+      ],
       _ => const <String>[],
     };
   }
@@ -619,7 +621,7 @@ abstract final class AuraUiArt {
 
 abstract final class AuraRuntimeArtCoverage {
   static Set<String> get allConsumerIds => Set.unmodifiable({
-        ...AuraArtSelection.sceneRuntimeIds,
-        ...AuraUiArt.mappedRuntimeIds,
-      });
+    ...AuraArtSelection.sceneRuntimeIds,
+    ...AuraUiArt.mappedRuntimeIds,
+  });
 }

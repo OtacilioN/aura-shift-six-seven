@@ -8,88 +8,8 @@ import '../core/game_controller.dart';
 import '../game/art_catalog.dart';
 import 'art_widgets.dart';
 
-typedef AuraTranslate = String Function(
-  String key, [
-  Map<String, String> values,
-]);
-
-@visibleForTesting
-Path auraTreeBranchConnectionPath({
-  required Offset from,
-  required Offset to,
-  required String branch,
-  required TextDirection direction,
-  required double motionX,
-  required double signalX,
-  required bool bendsAroundCenter,
-}) {
-  final start = Offset(from.dx, from.dy + 34);
-  final end = Offset(to.dx, to.dy - 34);
-  final path = Path()..moveTo(start.dx, start.dy);
-
-  if (bendsAroundCenter) {
-    final detourX = (motionX + signalX) / 2;
-    final detourStartY = start.dy + 24;
-    final detourEndY = end.dy - 24;
-    path
-      ..cubicTo(
-        start.dx,
-        start.dy + 8,
-        detourX,
-        detourStartY - 8,
-        detourX,
-        detourStartY,
-      )
-      ..lineTo(detourX, detourEndY)
-      ..cubicTo(
-        detourX,
-        detourEndY + 8,
-        end.dx,
-        end.dy - 8,
-        end.dx,
-        end.dy,
-      );
-  } else if (branch == 'A') {
-    final mirror = direction == TextDirection.ltr ? 1.0 : -1.0;
-    path.cubicTo(
-      start.dx - 8 * mirror,
-      start.dy + 38,
-      end.dx + 8 * mirror,
-      end.dy - 38,
-      end.dx,
-      end.dy,
-    );
-  } else if (branch == 'B') {
-    final middle = (start.dy + end.dy) / 2;
-    path
-      ..cubicTo(
-        start.dx + 17,
-        start.dy + 20,
-        start.dx + 17,
-        middle - 20,
-        start.dx,
-        middle,
-      )
-      ..cubicTo(
-        start.dx - 17,
-        middle + 20,
-        end.dx - 17,
-        end.dy - 20,
-        end.dx,
-        end.dy,
-      );
-  } else {
-    final middle = (start.dy + end.dy) / 2;
-    final mirror = direction == TextDirection.ltr ? 1.0 : -1.0;
-    path
-      ..lineTo(start.dx, middle - 14)
-      ..lineTo(start.dx + 12 * mirror, middle - 14)
-      ..lineTo(start.dx + 12 * mirror, middle + 14)
-      ..lineTo(end.dx, middle + 14)
-      ..lineTo(end.dx, end.dy);
-  }
-  return path;
-}
+typedef AuraTranslate =
+    String Function(String key, [Map<String, String> values]);
 
 class AuraItemTree extends StatefulWidget {
   const AuraItemTree({
@@ -138,8 +58,9 @@ class _AuraItemTreeState extends State<AuraItemTree> {
         useSafeArea: true,
         backgroundColor: Colors.transparent,
         builder: (context) => Directionality(
-          textDirection:
-              widget.locale == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+          textDirection: widget.locale == 'ar'
+              ? TextDirection.rtl
+              : TextDirection.ltr,
           child: AuraUpgradeDetailsSheet(
             controller: widget.controller,
             upgrade: upgrade,
@@ -158,69 +79,69 @@ class _AuraItemTreeState extends State<AuraItemTree> {
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-        animation: widget.controller,
-        builder: (context, _) => Column(
-          children: [
-            _TreeBalanceBar(
-              controller: widget.controller,
-              translate: widget.translate,
-              locale: widget.locale,
-              art: widget.art,
-            ),
-            const SizedBox(height: 10),
-            Expanded(
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final width = constraints.maxWidth;
-                  return DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(26),
-                      gradient: const LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0xFF111735), Color(0xFF090C1F)],
-                      ),
-                      border: Border.all(
-                        color: widget.controller.highContrast
-                            ? const Color(0xFFF7F5FF)
-                            : Colors.white.withValues(alpha: .08),
-                        width: widget.controller.highContrast ? 2 : 1,
-                      ),
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(26),
-                      child: ScrollConfiguration(
-                        behavior: ScrollConfiguration.of(context).copyWith(
-                          overscroll: false,
-                        ),
-                        child: Scrollbar(
-                          controller: _scrollController,
-                          child: SingleChildScrollView(
-                            controller: _scrollController,
-                            key: const PageStorageKey('aura-tree-scroll'),
-                            padding: const EdgeInsets.only(bottom: 16),
-                            child: RepaintBoundary(
-                              child: _AuraTreeCanvas(
-                                width: width,
-                                controller: widget.controller,
-                                translate: widget.translate,
-                                locale: widget.locale,
-                                art: widget.art,
-                                selectedId: _selectedId,
-                                onSelected: _showDetails,
-                              ),
-                            ),
+    animation: widget.controller,
+    builder: (context, _) => Column(
+      children: [
+        _TreeBalanceBar(
+          controller: widget.controller,
+          translate: widget.translate,
+          locale: widget.locale,
+          art: widget.art,
+        ),
+        const SizedBox(height: 10),
+        Expanded(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final width = constraints.maxWidth;
+              return DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(26),
+                  gradient: const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0xFF111735), Color(0xFF090C1F)],
+                  ),
+                  border: Border.all(
+                    color: widget.controller.highContrast
+                        ? const Color(0xFFF7F5FF)
+                        : Colors.white.withValues(alpha: .08),
+                    width: widget.controller.highContrast ? 2 : 1,
+                  ),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(26),
+                  child: ScrollConfiguration(
+                    behavior: ScrollConfiguration.of(
+                      context,
+                    ).copyWith(overscroll: false),
+                    child: Scrollbar(
+                      controller: _scrollController,
+                      child: SingleChildScrollView(
+                        controller: _scrollController,
+                        key: const PageStorageKey('aura-tree-scroll'),
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: RepaintBoundary(
+                          child: _AuraTreeCanvas(
+                            width: width,
+                            controller: widget.controller,
+                            translate: widget.translate,
+                            locale: widget.locale,
+                            art: widget.art,
+                            selectedId: _selectedId,
+                            onSelected: _showDetails,
                           ),
                         ),
                       ),
                     ),
-                  );
-                },
-              ),
-            ),
-          ],
+                  ),
+                ),
+              );
+            },
+          ),
         ),
-      );
+      ],
+    ),
+  );
 }
 
 class _TreeBalanceBar extends StatelessWidget {
@@ -238,100 +159,101 @@ class _TreeBalanceBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, constraints) {
-          final stacked = constraints.maxWidth < 360 ||
-              MediaQuery.textScalerOf(context).scale(12) > 18;
-          final amount = Row(
-            children: [
-              AuraAssetIcon(
-                catalog: art,
-                role: AuraUiIcon.auraAvailable,
-                fallbackIcon: Icons.auto_awesome,
-                semanticLabel: translate('play_available_aura'),
-                decorative: true,
-                size: 28,
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      translate('play_available_aura_short').toUpperCase(),
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: .55),
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1.2,
-                      ),
-                    ),
-                    Text(
-                      AuraFormat.integer(controller.available, locale: locale),
-                      textDirection: TextDirection.ltr,
-                      style: const TextStyle(
-                        color: Color(0xFFF7F5FF),
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
-                        fontFeatures: [FontFeature.tabularFigures()],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          );
-          final badge = Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-            decoration: BoxDecoration(
-              color: const Color(0xFF8B7CFF).withValues(alpha: .12),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: const Color(0xFF8B7CFF).withValues(alpha: .28),
-              ),
-            ),
-            child: Text(
-              translate('shop_aura_tree'),
-              style: const TextStyle(
-                color: Color(0xFFD8D2FF),
-                fontSize: 12,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          );
-          return Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              color: const Color(0xFF151A3A),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: controller.highContrast
-                    ? const Color(0xFFF7F5FF)
-                    : Colors.white.withValues(alpha: .07),
-                width: controller.highContrast ? 2 : 1,
-              ),
-            ),
-            child: stacked
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      amount,
-                      const SizedBox(height: 8),
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: badge,
-                      ),
-                    ],
-                  )
-                : Row(
-                    children: [
-                      Expanded(child: amount),
-                      const SizedBox(width: 10),
-                      badge,
-                    ],
+    builder: (context, constraints) {
+      final stacked =
+          constraints.maxWidth < 360 ||
+          MediaQuery.textScalerOf(context).scale(12) > 18;
+      final amount = Row(
+        children: [
+          AuraAssetIcon(
+            catalog: art,
+            role: AuraUiIcon.auraAvailable,
+            fallbackIcon: Icons.auto_awesome,
+            semanticLabel: translate('play_available_aura'),
+            decorative: true,
+            size: 28,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  translate('play_available_aura_short').toUpperCase(),
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: .55),
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: 1.2,
                   ),
-          );
-        },
+                ),
+                Text(
+                  AuraFormat.integer(controller.available, locale: locale),
+                  textDirection: TextDirection.ltr,
+                  style: const TextStyle(
+                    color: Color(0xFFF7F5FF),
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                    fontFeatures: [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       );
+      final badge = Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+        decoration: BoxDecoration(
+          color: const Color(0xFF8B7CFF).withValues(alpha: .12),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: const Color(0xFF8B7CFF).withValues(alpha: .28),
+          ),
+        ),
+        child: Text(
+          translate('shop_aura_tree'),
+          style: const TextStyle(
+            color: Color(0xFFD8D2FF),
+            fontSize: 12,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+      );
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(
+          color: const Color(0xFF151A3A),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(
+            color: controller.highContrast
+                ? const Color(0xFFF7F5FF)
+                : Colors.white.withValues(alpha: .07),
+            width: controller.highContrast ? 2 : 1,
+          ),
+        ),
+        child: stacked
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  amount,
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: badge,
+                  ),
+                ],
+              )
+            : Row(
+                children: [
+                  Expanded(child: amount),
+                  const SizedBox(width: 10),
+                  badge,
+                ],
+              ),
+      );
+    },
+  );
 }
 
 class _AuraTreeCanvas extends StatelessWidget {
@@ -385,9 +307,7 @@ class _AuraTreeCanvas extends StatelessWidget {
         clipBehavior: Clip.none,
         children: [
           Positioned.fill(
-            child: CustomPaint(
-              painter: _AuraTreePainter(geometry),
-            ),
+            child: CustomPaint(painter: _AuraTreePainter(geometry)),
           ),
           for (final branch in const ['A', 'B', 'C'])
             _BranchLaneLabel(
@@ -434,7 +354,8 @@ class _AuraTreeCanvas extends StatelessWidget {
                   shortLabel:
                       '${_branchTitle(translate, branch)} \u2066$depth\u2069',
                   height: geometry.nodeHeight,
-                  sortOrder: const [10, 30, 50, 70, 90][depth - 1] +
+                  sortOrder:
+                      const [10, 30, 50, 70, 90][depth - 1] +
                       const ['A', 'B', 'C'].indexOf(branch),
                   selected: selectedId == branchUpgrades[branch]![depth - 1].id,
                   onTap: () => onSelected(branchUpgrades[branch]![depth - 1]),
@@ -553,10 +474,11 @@ class _AuraTreeNode extends StatelessWidget {
     final status = level > 0
         ? translate('shop_level', {'level': '$level'})
         : unlocked
-            ? translate('shop_unlocked')
-            : translate('collection_locked');
+        ? translate('shop_unlocked')
+        : translate('collection_locked');
     final requirements = controller.requirementsFor(upgrade);
-    final effect = upgrade.base20 *
+    final effect =
+        upgrade.base20 *
         BigInt.from(level * controller.milestoneFactor(level)) *
         controller.multiplier;
     final effectKind = translate(
@@ -607,13 +529,13 @@ class _AuraTreeNode extends StatelessWidget {
                       color: selected
                           ? const Color(0xFFF7F5FF)
                           : unlocked
-                              ? color.withValues(alpha: purchasable ? .72 : .38)
-                              : Colors.white.withValues(alpha: .08),
+                          ? color.withValues(alpha: purchasable ? .72 : .38)
+                          : Colors.white.withValues(alpha: .08),
                       width: selected
                           ? 3
                           : controller.highContrast
-                              ? 2
-                              : 1.5,
+                          ? 2
+                          : 1.5,
                     ),
                     boxShadow: unlocked && !controller.highContrast
                         ? [
@@ -782,8 +704,9 @@ class _AuraTreeNode extends StatelessWidget {
                     shortLabel,
                     maxLines: 2,
                     textAlign: TextAlign.center,
-                    textDirection:
-                        upgrade.branch == 'Spectrum' ? TextDirection.ltr : null,
+                    textDirection: upgrade.branch == 'Spectrum'
+                        ? TextDirection.ltr
+                        : null,
                     style: TextStyle(
                       color: selected
                           ? const Color(0xFFF7F5FF)
@@ -804,32 +727,23 @@ class _AuraTreeNode extends StatelessWidget {
 
   String _semanticRequirement(UpgradeRequirement requirement) {
     final met = controller.requirementMet(requirement);
-    final status =
-        met ? translate('shop_unlocked') : translate('collection_locked');
+    final status = met
+        ? translate('shop_unlocked')
+        : translate('collection_locked');
     if (requirement.kind == UpgradeRequirementKind.totalAura) {
-      return '${translate('shop_tier_required', {
-            'amount': _ltr(
-              AuraFormat.integer(requirement.total!, locale: locale),
-            ),
-          })} $status';
+      return '${translate('shop_tier_required', {'amount': _ltr(AuraFormat.integer(requirement.total!, locale: locale))})} $status';
     }
     final prerequisite = upgrades.firstWhere(
       (candidate) => candidate.id == requirement.upgradeId,
     );
-    return '${translate('shop_item_required', {
-          'name': translate(prerequisite.nameKey),
-          'level': _ltr('${requirement.level}'),
-        })} $status';
+    return '${translate('shop_item_required', {'name': translate(prerequisite.nameKey), 'level': _ltr('${requirement.level}')})} $status';
   }
 
   String _ltr(String value) => '\u2066$value\u2069';
 }
 
 class _DashedNodeBorderPainter extends CustomPainter {
-  const _DashedNodeBorderPainter({
-    required this.color,
-    required this.width,
-  });
+  const _DashedNodeBorderPainter({required this.color, required this.width});
 
   final Color color;
   final double width;
@@ -1027,11 +941,7 @@ class _AuraTreePainter extends CustomPainter {
         ..shader = const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [
-            Color(0x178B7CFF),
-            Color(0x078B7CFF),
-            Color(0x178B7CFF),
-          ],
+          colors: [Color(0x178B7CFF), Color(0x078B7CFF), Color(0x178B7CFF)],
         ).createShader(axisRect),
     );
     for (var index = 1; index <= 6; index++) {
@@ -1081,14 +991,7 @@ class _AuraTreePainter extends CustomPainter {
       final middleY = (startY + endY) / 2;
       final path = Path()
         ..moveTo(root.dx, startY)
-        ..cubicTo(
-          root.dx,
-          middleY,
-          target.dx,
-          middleY,
-          target.dx,
-          endY,
-        );
+        ..cubicTo(root.dx, middleY, target.dx, middleY, target.dx, endY);
       canvas.drawPath(path, neutral);
     }
   }
@@ -1106,15 +1009,61 @@ class _AuraTreePainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
-    final path = auraTreeBranchConnectionPath(
-      from: from,
-      to: to,
-      branch: branch,
-      direction: geometry.direction,
-      motionX: geometry.branchX('B'),
-      signalX: geometry.branchX('C'),
-      bendsAroundCenter: bendsAroundConvergence,
-    );
+    final start = Offset(from.dx, from.dy + 34);
+    final end = Offset(to.dx, to.dy - 34);
+    final path = Path()..moveTo(start.dx, start.dy);
+
+    if (bendsAroundConvergence) {
+      final detourX = (geometry.branchX('B') + geometry.branchX('C')) / 2;
+      path
+        ..cubicTo(
+          start.dx,
+          start.dy + 42,
+          detourX,
+          start.dy + 42,
+          detourX,
+          (start.dy + end.dy) / 2,
+        )
+        ..cubicTo(detourX, end.dy - 42, end.dx, end.dy - 42, end.dx, end.dy);
+    } else if (branch == 'A') {
+      final mirror = geometry.direction == TextDirection.ltr ? 1.0 : -1.0;
+      path.cubicTo(
+        start.dx - 8 * mirror,
+        start.dy + 38,
+        end.dx + 8 * mirror,
+        end.dy - 38,
+        end.dx,
+        end.dy,
+      );
+    } else if (branch == 'B') {
+      final middle = (start.dy + end.dy) / 2;
+      path
+        ..cubicTo(
+          start.dx + 17,
+          start.dy + 20,
+          start.dx + 17,
+          middle - 20,
+          start.dx,
+          middle,
+        )
+        ..cubicTo(
+          start.dx - 17,
+          middle + 20,
+          end.dx - 17,
+          end.dy - 20,
+          end.dx,
+          end.dy,
+        );
+    } else {
+      final middle = (start.dy + end.dy) / 2;
+      final mirror = geometry.direction == TextDirection.ltr ? 1.0 : -1.0;
+      path
+        ..lineTo(start.dx, middle - 14)
+        ..lineTo(start.dx + 12 * mirror, middle - 14)
+        ..lineTo(start.dx + 12 * mirror, middle + 14)
+        ..lineTo(end.dx, middle + 14)
+        ..lineTo(end.dx, end.dy);
+    }
     canvas.drawPath(path, paint);
   }
 
@@ -1192,19 +1141,19 @@ class AuraUpgradeDetailsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        height: MediaQuery.sizeOf(context).height * .9,
-        child: Material(
-          color: const Color(0xFF10142F),
-          shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: AnimatedBuilder(
-            animation: controller,
-            builder: (context, _) => _buildContent(context),
-          ),
-        ),
-      );
+    height: MediaQuery.sizeOf(context).height * .9,
+    child: Material(
+      color: const Color(0xFF10142F),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: AnimatedBuilder(
+        animation: controller,
+        builder: (context, _) => _buildContent(context),
+      ),
+    ),
+  );
 
   Widget _buildContent(BuildContext context) {
     final level = controller.level(upgrade.id);
@@ -1322,9 +1271,9 @@ class AuraUpgradeDetailsSheet extends StatelessWidget {
               Text(
                 translate(upgrade.descriptionKey),
                 style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                      color: const Color(0xFFD2D0DE),
-                      height: 1.5,
-                    ),
+                  color: const Color(0xFFD2D0DE),
+                  height: 1.5,
+                ),
               ),
               const SizedBox(height: 22),
               Row(
@@ -1350,13 +1299,16 @@ class AuraUpgradeDetailsSheet extends StatelessWidget {
               ),
               const SizedBox(height: 10),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 13,
+                  vertical: 11,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFF0C1027),
                   borderRadius: BorderRadius.circular(15),
-                  border:
-                      Border.all(color: Colors.white.withValues(alpha: .07)),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: .07),
+                  ),
                 ),
                 child: Row(
                   children: [
@@ -1382,16 +1334,13 @@ class AuraUpgradeDetailsSheet extends StatelessWidget {
                 requirements.isEmpty || requirementsMet
                     ? translate('shop_unlocked')
                     : translate('shop_all_requirements'),
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      fontSize: 18,
-                    ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleMedium?.copyWith(fontSize: 18),
               ),
               const SizedBox(height: 8),
               if (requirements.isEmpty)
-                _RequirementRow(
-                  met: true,
-                  label: translate('shop_unlocked'),
-                )
+                _RequirementRow(met: true, label: translate('shop_unlocked'))
               else
                 for (final requirement in requirements)
                   _RequirementRow(
@@ -1487,26 +1436,21 @@ class AuraUpgradeDetailsSheet extends StatelessWidget {
       controller.multiplier;
 
   String _effectLabel(String key, String effectKind) {
-    final label = translate(key, {'rate': ''})
-        .trim()
-        .replaceFirst(RegExp(r'[\s:：؛،,.-]+$'), '');
+    final label = translate(key, {
+      'rate': '',
+    }).trim().replaceFirst(RegExp(r'[\s:：؛،,.-]+$'), '');
     return '$label · $effectKind';
   }
 
   String _requirementLabel(UpgradeRequirement requirement) {
     if (requirement.kind == UpgradeRequirementKind.totalAura) {
       final target = requirement.total!;
-      return '${translate('shop_tier_required', {
-            'amount': _ltrToken(AuraFormat.integer(target, locale: locale)),
-          })} ${_ltrToken('(${AuraFormat.integer(controller.total, locale: locale)}/${AuraFormat.integer(target, locale: locale)})')}';
+      return '${translate('shop_tier_required', {'amount': _ltrToken(AuraFormat.integer(target, locale: locale))})} ${_ltrToken('(${AuraFormat.integer(controller.total, locale: locale)}/${AuraFormat.integer(target, locale: locale)})')}';
     }
     final prerequisite = upgrades.firstWhere(
       (candidate) => candidate.id == requirement.upgradeId,
     );
-    return '${translate('shop_item_required', {
-          'name': translate(prerequisite.nameKey),
-          'level': _ltrToken('${requirement.level}'),
-        })} ${_ltrToken('(${controller.level(prerequisite.id)}/${requirement.level})')}';
+    return '${translate('shop_item_required', {'name': translate(prerequisite.nameKey), 'level': _ltrToken('${requirement.level}')})} ${_ltrToken('(${controller.level(prerequisite.id)}/${requirement.level})')}';
   }
 
   int _nextMilestone(int level) {
@@ -1527,21 +1471,17 @@ class _DetailPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: .1),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: color.withValues(alpha: .32)),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: color,
-            fontSize: 11,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-      );
+    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+    decoration: BoxDecoration(
+      color: color.withValues(alpha: .1),
+      borderRadius: BorderRadius.circular(10),
+      border: Border.all(color: color.withValues(alpha: .32)),
+    ),
+    child: Text(
+      label,
+      style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w800),
+    ),
+  );
 }
 
 class _EffectPanel extends StatelessWidget {
@@ -1557,86 +1497,82 @@ class _EffectPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        constraints: const BoxConstraints(minHeight: 92),
-        padding: const EdgeInsets.all(13),
-        decoration: BoxDecoration(
-          color: const Color(0xFF0B0F26),
-          borderRadius: BorderRadius.circular(17),
-          border: Border.all(color: color.withValues(alpha: .22)),
+    constraints: const BoxConstraints(minHeight: 92),
+    padding: const EdgeInsets.all(13),
+    decoration: BoxDecoration(
+      color: const Color(0xFF0B0F26),
+      borderRadius: BorderRadius.circular(17),
+      border: Border.all(color: color.withValues(alpha: .22)),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: .55),
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+          ),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              label,
-              style: TextStyle(
-                color: Colors.white.withValues(alpha: .55),
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              value,
-              textDirection: TextDirection.ltr,
-              style: TextStyle(
-                color: color,
-                fontSize: 16,
-                fontWeight: FontWeight.w900,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ],
+        const SizedBox(height: 8),
+        Text(
+          value,
+          textDirection: TextDirection.ltr,
+          style: TextStyle(
+            color: color,
+            fontSize: 16,
+            fontWeight: FontWeight.w900,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
         ),
-      );
+      ],
+    ),
+  );
 }
 
 class _RequirementRow extends StatelessWidget {
-  const _RequirementRow({
-    super.key,
-    required this.met,
-    required this.label,
-  });
+  const _RequirementRow({super.key, required this.met, required this.label});
 
   final bool met;
   final String label;
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.symmetric(vertical: 5),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 26,
-              height: 26,
-              decoration: BoxDecoration(
-                color: (met ? const Color(0xFFB7F171) : const Color(0xFFFFE59A))
-                    .withValues(alpha: .11),
-                borderRadius: BorderRadius.circular(9),
-              ),
-              child: Icon(
-                met ? Icons.check : Icons.lock_outline,
-                color: met ? const Color(0xFFB7F171) : const Color(0xFFFFE59A),
-                size: 17,
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                label,
-                style: TextStyle(
-                  color: met
-                      ? Colors.white.withValues(alpha: .76)
-                      : const Color(0xFFF7F5FF),
-                  height: 1.4,
-                  fontWeight: met ? FontWeight.w500 : FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
+    padding: const EdgeInsets.symmetric(vertical: 5),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 26,
+          height: 26,
+          decoration: BoxDecoration(
+            color: (met ? const Color(0xFFB7F171) : const Color(0xFFFFE59A))
+                .withValues(alpha: .11),
+            borderRadius: BorderRadius.circular(9),
+          ),
+          child: Icon(
+            met ? Icons.check : Icons.lock_outline,
+            color: met ? const Color(0xFFB7F171) : const Color(0xFFFFE59A),
+            size: 17,
+          ),
         ),
-      );
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            label,
+            style: TextStyle(
+              color: met
+                  ? Colors.white.withValues(alpha: .76)
+                  : const Color(0xFFF7F5FF),
+              height: 1.4,
+              fontWeight: met ? FontWeight.w500 : FontWeight.w700,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 class _PurchaseOptions extends StatelessWidget {
@@ -1664,61 +1600,62 @@ class _PurchaseOptions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-        builder: (context, constraints) {
-          final stacked = constraints.maxWidth < 390 ||
-              MediaQuery.textScalerOf(context).scale(16) > 22;
-          final buttons = [
-            _PurchaseButton(
-              key: ValueKey('buy-x1-${upgrade.id}'),
-              label: translate('shop_buy_one'),
-              cost: one.cost,
-              enabled: unlocked && one.affordable,
-              primary: true,
-              locale: locale,
-              missingLabel: _missingLabel(one),
-              onPressed: () => _purchaseAndClose(context, 1),
-            ),
-            _PurchaseButton(
-              key: ValueKey('buy-x10-${upgrade.id}'),
-              label: translate('shop_buy_ten'),
-              cost: ten.cost,
-              enabled: unlocked && ten.affordable,
-              locale: locale,
-              missingLabel: _missingLabel(ten),
-              onPressed: () => _purchaseAndClose(context, 10),
-            ),
-            _PurchaseButton(
-              key: ValueKey('buy-max-${upgrade.id}'),
-              label: '${translate('shop_buy_max')} (×${max.quantity})',
-              cost: max.cost,
-              enabled: unlocked && max.affordable,
-              locale: locale,
-              missingLabel: max.affordable ? null : _missingLabel(one),
-              onPressed: () => _purchaseAndClose(context, -1),
-            ),
-          ];
-          if (stacked) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (var index = 0; index < buttons.length; index++) ...[
-                  buttons[index],
-                  if (index != buttons.length - 1) const SizedBox(height: 8),
-                ],
-              ],
-            );
-          }
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var index = 0; index < buttons.length; index++) ...[
-                Expanded(child: buttons[index]),
-                if (index != buttons.length - 1) const SizedBox(width: 8),
-              ],
+    builder: (context, constraints) {
+      final stacked =
+          constraints.maxWidth < 390 ||
+          MediaQuery.textScalerOf(context).scale(16) > 22;
+      final buttons = [
+        _PurchaseButton(
+          key: ValueKey('buy-x1-${upgrade.id}'),
+          label: translate('shop_buy_one'),
+          cost: one.cost,
+          enabled: unlocked && one.affordable,
+          primary: true,
+          locale: locale,
+          missingLabel: _missingLabel(one),
+          onPressed: () => _purchaseAndClose(context, 1),
+        ),
+        _PurchaseButton(
+          key: ValueKey('buy-x10-${upgrade.id}'),
+          label: translate('shop_buy_ten'),
+          cost: ten.cost,
+          enabled: unlocked && ten.affordable,
+          locale: locale,
+          missingLabel: _missingLabel(ten),
+          onPressed: () => _purchaseAndClose(context, 10),
+        ),
+        _PurchaseButton(
+          key: ValueKey('buy-max-${upgrade.id}'),
+          label: '${translate('shop_buy_max')} (×${max.quantity})',
+          cost: max.cost,
+          enabled: unlocked && max.affordable,
+          locale: locale,
+          missingLabel: max.affordable ? null : _missingLabel(one),
+          onPressed: () => _purchaseAndClose(context, -1),
+        ),
+      ];
+      if (stacked) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var index = 0; index < buttons.length; index++) ...[
+              buttons[index],
+              if (index != buttons.length - 1) const SizedBox(height: 8),
             ],
-          );
-        },
+          ],
+        );
+      }
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var index = 0; index < buttons.length; index++) ...[
+            Expanded(child: buttons[index]),
+            if (index != buttons.length - 1) const SizedBox(width: 8),
+          ],
+        ],
       );
+    },
+  );
 
   String? _missingLabel(UpgradePurchaseQuote quote) {
     if (quote.affordable || quote.cost <= available) return null;
@@ -1782,37 +1719,31 @@ class _PurchaseButton extends StatelessWidget {
       ],
     );
     return primary
-        ? FilledButton(
-            onPressed: enabled ? onPressed : null,
-            child: child,
-          )
-        : OutlinedButton(
-            onPressed: enabled ? onPressed : null,
-            child: child,
-          );
+        ? FilledButton(onPressed: enabled ? onPressed : null, child: child)
+        : OutlinedButton(onPressed: enabled ? onPressed : null, child: child);
   }
 }
 
 String _branchTitle(AuraTranslate translate, String branch) => switch (branch) {
-      'A' => translate('content.branch_a.name'),
-      'B' => translate('content.branch_b.name'),
-      'C' => translate('content.branch_c.name'),
-      'Spectrum' => 'Spectrum',
-      _ => translate('shop_techniques'),
-    };
+  'A' => translate('content.branch_a.name'),
+  'B' => translate('content.branch_b.name'),
+  'C' => translate('content.branch_c.name'),
+  'Spectrum' => 'Spectrum',
+  _ => translate('shop_techniques'),
+};
 
 Color _branchColor(String branch) => switch (branch) {
-      'A' => const Color(0xFF43E6FF),
-      'B' => const Color(0xFFFF4FA3),
-      'C' => const Color(0xFFFFD166),
-      'Spectrum' => const Color(0xFFB8A7FF),
-      _ => const Color(0xFF8B7CFF),
-    };
+  'A' => const Color(0xFF43E6FF),
+  'B' => const Color(0xFFFF4FA3),
+  'C' => const Color(0xFFFFD166),
+  'Spectrum' => const Color(0xFFB8A7FF),
+  _ => const Color(0xFF8B7CFF),
+};
 
 IconData _branchFallback(String branch) => switch (branch) {
-      'A' => Icons.diamond_outlined,
-      'B' => Icons.circle_outlined,
-      'C' => Icons.change_history,
-      'Spectrum' => Icons.hexagon_outlined,
-      _ => Icons.bolt,
-    };
+  'A' => Icons.diamond_outlined,
+  'B' => Icons.circle_outlined,
+  'C' => Icons.change_history,
+  'Spectrum' => Icons.hexagon_outlined,
+  _ => Icons.bolt,
+};

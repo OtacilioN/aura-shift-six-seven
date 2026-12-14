@@ -33,13 +33,13 @@ A Coleção Visual é permanente. Após uma Ascensão, Aparências e variações
 
 ### Direção visual inicial
 
-O Mascote é apresentado em 2D estilizado, com corpo, rosto, braços e mãos desenhados proceduralmente em Canvas. Aparências de Item, efeitos de Aura e fundo permanecem camadas modulares sobre essa base. A produção inicial não utiliza personagem 3D.
+O Mascote é apresentado em 2D estilizado, com um rig-base reutilizado por todas as variações. Corpo, mãos, Aparências de Item, efeitos de Aura e fundo são camadas modulares. A produção inicial não utiliza personagem 3D.
 
 Transformações de Aura podem combinar paleta, partículas, iluminação, rastros e alterações de fundo para comunicar crescimento sem exigir uma nova animação completa a cada marco.
 
 O jogo utiliza uma composição principal em orientação vertical: indicadores de progressão no topo, Mascote e interação central no meio e navegação na região inferior. A experiência prioriza uso confortável com uma mão e não possui uma composição horizontal dedicada no primeiro lançamento.
 
-A navegação inferior possui quatro áreas: **Jogar**, **Loja**, **Coleção** e **Ajustes**. Jogar concentra Mascote e produção; Loja apresenta uma única Árvore de Aura com as Técnicas no tronco central; Coleção reúne personalização, Transformações, Conquistas e Selos 67; Ajustes reúne idioma, canais sensoriais, acessibilidade, backup, privacidade e créditos. Detalhes econômicos abrem como painel sobre Jogar.
+A navegação inferior possui quatro áreas: **Jogar**, **Loja**, **Coleção** e **Ajustes**. Jogar concentra Mascote e produção; Loja reúne Técnicas e Árvore de Aura; Coleção reúne personalização, Transformações, Conquistas e Selos 67; Ajustes reúne idioma, canais sensoriais, acessibilidade, backup, privacidade e créditos. Detalhes econômicos abrem como painel sobre Jogar.
 
 A interação ativa ocorre em uma **Área de Aura** ampla na região central. Qualquer toque nessa área avança a fase vigente, sem exigir que o jogador acerte o Mascote, uma mão específica ou lados alternados. O ponto tocado e o Mascote respondem visualmente; regiões ocupadas por controles não contam para o ciclo.
 

@@ -27,7 +27,7 @@ def main() -> None:
         raise SystemExit("listening sheet only accepts reviewed audio v2 revision 1")
 
     warnings = [
-        "As sete músicas são faixas completas sem markers; validar loop pelo controlador, crossfade, foco e retomada no Android.",
+        "As sete músicas são faixas completas non-loop; validar crossfade, foco e retomada no Android.",
         "Licença/termos comerciais do gerador e similaridade independente permanecem gates de release.",
     ]
     sections: list[str] = []
@@ -48,8 +48,7 @@ def main() -> None:
                     f"<div><dt>Título</dt><dd>{esc(entry['title'])}</dd></div>"
                     f"<div><dt>LUFS-I</dt><dd>{esc(metrics['integratedLufs'])}</dd></div>"
                     f"<div><dt>True peak</dt><dd>{esc(metrics['truePeakDbtp'])} dBTP</dd></div>"
-                    "<div><dt>Playback</dt><dd>loop por menu; "
-                    "ordem embaralhada por sessão</dd></div>"
+                    f"<div><dt>Playback</dt><dd>playlist non-loop; ordem {esc(entry['playlistOrder'] + 1)}</dd></div>"
                 )
             rows.append(
                 "<article class='asset'>"
@@ -92,9 +91,9 @@ def main() -> None:
   <h1>Aura Shift: Six Seven — escuta v2</h1>
   <p>{len(manifest['assets'])} assets atuais (7 músicas + 35 SFX).</p>
   <div class="notice">
-    <strong>Ordem mínima:</strong> ciclo completo das sete faixas em ordem embaralhada, seis pares Six/Seven, FORM-01, FORM-05, Ascensão e Marco 67.
+    <strong>Ordem mínima:</strong> Boss Shift, ciclo completo das sete faixas, seis pares Six/Seven, FORM-01, FORM-05, Ascensão e Marco 67.
     Rejeite fadiga, semelhança reconhecível, conotação de moeda/jackpot, Seven ambíguo ou Six que pareça recompensa.
-    <p><strong>Roteamento:</strong> a faixa atual permanece em loop no mesmo menu; validar avanço somente ao trocar de menu, passagem 7/7 antes do novo shuffle e ausência de repetição imediata.</p><ul>{warning_items}</ul>
+    <p><strong>Playlist:</strong> as músicas não repetem individualmente; validar a troca por posição/conclusão e o crossfade em aparelho.</p><ul>{warning_items}</ul>
   </div>
   {''.join(sections)}
 </body>

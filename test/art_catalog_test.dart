@@ -4,21 +4,26 @@ import 'package:aura_shift_six_seven/game/art_catalog.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('approved runtime manifest is fully covered by scene and UI registries',
-      () {
-    final source = File('assets/manifests/art-approved-manifest-v1.json')
-        .readAsStringSync();
-    final catalog = ArtCatalog.fromJson(source);
-    final runtimeIds = catalog.records.map((record) => record.id).toSet();
-    expect(runtimeIds, hasLength(203));
-    expect(AuraArtSelection.sceneRuntimeIds, hasLength(120));
-    expect(AuraUiArt.mappedRuntimeIds, hasLength(83));
-    expect(
-      AuraArtSelection.sceneRuntimeIds.intersection(AuraUiArt.mappedRuntimeIds),
-      isEmpty,
-    );
-    expect(AuraRuntimeArtCoverage.allConsumerIds, runtimeIds);
-  });
+  test(
+    'approved runtime manifest is fully covered by scene and UI registries',
+    () {
+      final source = File(
+        'assets/manifests/art-approved-manifest-v1.json',
+      ).readAsStringSync();
+      final catalog = ArtCatalog.fromJson(source);
+      final runtimeIds = catalog.records.map((record) => record.id).toSet();
+      expect(runtimeIds, hasLength(203));
+      expect(AuraArtSelection.sceneRuntimeIds, hasLength(120));
+      expect(AuraUiArt.mappedRuntimeIds, hasLength(83));
+      expect(
+        AuraArtSelection.sceneRuntimeIds.intersection(
+          AuraUiArt.mappedRuntimeIds,
+        ),
+        isEmpty,
+      );
+      expect(AuraRuntimeArtCoverage.allConsumerIds, runtimeIds);
+    },
+  );
 
   test('approved schema rejects an unapproved manifest or runtime entry', () {
     String manifest({required String status, required String assetStatus}) =>
@@ -43,12 +48,14 @@ void main() {
 
     expect(
       () => ArtCatalog.fromJson(
-          manifest(status: 'candidate-reviewed', assetStatus: 'approved')),
+        manifest(status: 'candidate-reviewed', assetStatus: 'approved'),
+      ),
       throwsFormatException,
     );
     expect(
       () => ArtCatalog.fromJson(
-          manifest(status: 'approved', assetStatus: 'candidate-reviewed')),
+        manifest(status: 'approved', assetStatus: 'candidate-reviewed'),
+      ),
       throwsFormatException,
     );
   });
@@ -56,41 +63,42 @@ void main() {
   group('AuraArtSelection', () {
     test('selects the highest known unlocked form', () {
       expect(
-        AuraArtSelection.activeFormId(
-          const {'FORM-02', 'UNKNOWN-FORM', 'FORM-05', 'FORM-01'},
-        ),
+        AuraArtSelection.activeFormId(const {
+          'FORM-02',
+          'UNKNOWN-FORM',
+          'FORM-05',
+          'FORM-01',
+        }),
         'FORM-05',
       );
       expect(AuraArtSelection.activeFormId(const {'UNKNOWN-FORM'}), isNull);
     });
 
-    test('maps normal and reduced backgrounds without inferred form 01 planes',
-        () {
-      expect(
-        AuraArtSelection.backgroundIds(null, reduceMotion: true),
-        const ['bg_base_reduced'],
-      );
-      expect(
-        AuraArtSelection.backgroundIds('FORM-01', reduceMotion: false),
-        const [
-          'bg_form_01_grade',
-          'bg_base_far',
-          'bg_base_mid',
-          'bg_base_near',
-        ],
-      );
-      expect(
-        AuraArtSelection.backgroundIds('FORM-03', reduceMotion: true),
-        const ['bg_form_03_reduced'],
-      );
-    });
+    test(
+      'maps normal and reduced backgrounds without inferred form 01 planes',
+      () {
+        expect(AuraArtSelection.backgroundIds(null, reduceMotion: true), const [
+          'bg_base_reduced',
+        ]);
+        expect(
+          AuraArtSelection.backgroundIds('FORM-01', reduceMotion: false),
+          const [
+            'bg_form_01_grade',
+            'bg_base_far',
+            'bg_base_mid',
+            'bg_base_near',
+          ],
+        );
+        expect(
+          AuraArtSelection.backgroundIds('FORM-03', reduceMotion: true),
+          const ['bg_form_03_reduced'],
+        );
+      },
+    );
 
     test('maps content IDs to their manifest skin prefixes', () {
       expect(AuraArtSelection.skinPrefix('ITEM-A-01'), 'skin_item_a_01');
-      expect(
-        AuraArtSelection.skinPrefix('ITEM-CONV-03'),
-        'skin_item_conv_03',
-      );
+      expect(AuraArtSelection.skinPrefix('ITEM-CONV-03'), 'skin_item_conv_03');
       expect(AuraArtSelection.skinPrefix('TECH-01'), isNull);
       expect(AuraArtSelection.skinPrefix('ITEM-A-06'), isNull);
     });
@@ -114,45 +122,47 @@ void main() {
       );
     });
 
-    test('unlocks skin layers at level milestones and flattens reduced motion',
-        () {
-      expect(
-        AuraArtSelection.skinLayerIds(
-          'ITEM-B-04',
-          level: 0,
-          reduceMotion: false,
-        ),
-        const ['skin_item_b_04_base'],
-      );
-      expect(
-        AuraArtSelection.skinLayerIds(
-          'ITEM-B-04',
-          level: 10,
-          reduceMotion: false,
-        ),
-        const ['skin_item_b_04_base', 'skin_item_b_04_accent'],
-      );
-      expect(
-        AuraArtSelection.skinLayerIds(
-          'ITEM-B-04',
-          level: 25,
-          reduceMotion: false,
-        ),
-        const [
-          'skin_item_b_04_base',
-          'skin_item_b_04_accent',
-          'skin_item_b_04_glow',
-        ],
-      );
-      expect(
-        AuraArtSelection.skinLayerIds(
-          'ITEM-B-04',
-          level: 25,
-          reduceMotion: true,
-        ),
-        const ['skin_item_b_04_reduced'],
-      );
-    });
+    test(
+      'unlocks skin layers at level milestones and flattens reduced motion',
+      () {
+        expect(
+          AuraArtSelection.skinLayerIds(
+            'ITEM-B-04',
+            level: 0,
+            reduceMotion: false,
+          ),
+          const ['skin_item_b_04_base'],
+        );
+        expect(
+          AuraArtSelection.skinLayerIds(
+            'ITEM-B-04',
+            level: 10,
+            reduceMotion: false,
+          ),
+          const ['skin_item_b_04_base', 'skin_item_b_04_accent'],
+        );
+        expect(
+          AuraArtSelection.skinLayerIds(
+            'ITEM-B-04',
+            level: 25,
+            reduceMotion: false,
+          ),
+          const [
+            'skin_item_b_04_base',
+            'skin_item_b_04_accent',
+            'skin_item_b_04_glow',
+          ],
+        );
+        expect(
+          AuraArtSelection.skinLayerIds(
+            'ITEM-B-04',
+            level: 25,
+            reduceMotion: true,
+          ),
+          const ['skin_item_b_04_reduced'],
+        );
+      },
+    );
 
     test('exposes every appearance layer and separates back-facing slots', () {
       expect(AuraArtSelection.appearanceRuntimeIds, hasLength(72));
@@ -172,10 +182,7 @@ void main() {
       expect(AuraArtSelection.isBackAppearanceSlot('CHEST'), isFalse);
       expect(AuraArtSelection.isBackAppearanceSlot('FACE_SIDE'), isFalse);
       expect(AuraArtSelection.isBackAppearanceSlot(null), isFalse);
-      expect(
-        AuraArtSelection.isHandOverlayAppearanceSlot('HAND_PROP'),
-        isTrue,
-      );
+      expect(AuraArtSelection.isHandOverlayAppearanceSlot('HAND_PROP'), isTrue);
       expect(
         AuraArtSelection.isHandOverlayAppearanceSlot('HANDS_WEAR'),
         isTrue,
@@ -196,20 +203,14 @@ void main() {
         'celebration',
       );
       expect(AuraArtSelection.expression(null, isSeven: false), 'neutral');
-      expect(
-        AuraArtSelection.expression(null, isSeven: true),
-        'satisfaction',
-      );
+      expect(AuraArtSelection.expression(null, isSeven: true), 'satisfaction');
     });
   });
 
   group('AuraUiArt', () {
     test('maps semantic navigation and event roles', () {
       expect(AuraUiArt.icon(AuraUiIcon.navPlay), 'icon_nav_play');
-      expect(
-        AuraUiArt.event(AuraEventArtwork.achievement),
-        'evt_achievement',
-      );
+      expect(AuraUiArt.event(AuraEventArtwork.achievement), 'evt_achievement');
     });
 
     test('maps persistent content IDs to collection thumbnails and badges', () {
@@ -219,10 +220,7 @@ void main() {
         AuraUiArt.appearanceThumbnail('ITEM-CONV-03'),
         'skin_item_conv_03_thumb',
       );
-      expect(
-        AuraUiArt.achievementBadge('ACH-S-07'),
-        'badge_ach_s_07',
-      );
+      expect(AuraUiArt.achievementBadge('ACH-S-07'), 'badge_ach_s_07');
       expect(AuraUiArt.achievementBadge('ACH-S-08'), isNull);
       expect(AuraUiArt.achievementBadge('UNKNOWN'), isNull);
     });

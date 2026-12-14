@@ -1,6 +1,6 @@
 # Aura Shift: Six Seven — Parâmetros de Balanceamento
 
-> Status: parâmetros candidatos `balance-v0.3` substituem `balance-v0.2`; a aritmética `arith-v1` e os critérios de `balance-gate-v1` estão definidos, mas a matriz integral ainda não possui execução nem resultado.
+> Status: parâmetros candidatos `balance-v0.3` substituem `balance-v0.2`; aritmética `arith-v1` e gate `balance-gate-v1` permanecem confirmados, e os resultados da matriz ainda serão produzidos.
 
 ## Constantes globais aprovadas
 

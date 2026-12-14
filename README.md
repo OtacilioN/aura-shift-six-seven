@@ -58,7 +58,7 @@ flutter run
 | `balance-v0.3` | parâmetros econômicos candidatos; substitui `balance-v0.2` | implementado, pronto para simulação, ainda não validado |
 | `arith-v1` | aritmética inteira exata e ordem transacional | aprovado para planejamento e simulação |
 | `number-format-v1` | apresentação de inteiros, taxas e grandes magnitudes | aprovado |
-| `balance-gate-v1` | critérios binários de aceitação da economia | definido; execução integral pendente |
+| `balance-gate-v1` | critérios binários de aceitação da economia | aprovado |
 
 ## Índice por frente
 

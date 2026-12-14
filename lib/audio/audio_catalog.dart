@@ -103,7 +103,8 @@ class AudioAssetRecord {
     }
     final metrics = (json['reviewedMetrics'] as Map?)?.cast<String, dynamic>();
     final runtime = (metrics?['runtime'] as Map?)?.cast<String, dynamic>();
-    final seconds = (runtime?['durationSeconds'] as num?)?.toDouble() ??
+    final seconds =
+        (runtime?['durationSeconds'] as num?)?.toDouble() ??
         ((runtime?['frames'] as num?)?.toDouble() ?? 0) /
             ((runtime?['sampleRate'] as num?)?.toDouble() ?? 48000);
     final duration = Duration(microseconds: (seconds * 1000000).round());
@@ -137,7 +138,7 @@ class AudioAssetRecord {
 
 class AudioAssetCatalog {
   AudioAssetCatalog(Iterable<AudioAssetRecord> records)
-      : _records = _indexRecords(records);
+    : _records = _indexRecords(records);
 
   static Map<String, AudioAssetRecord> _indexRecords(
     Iterable<AudioAssetRecord> source,
@@ -193,8 +194,9 @@ class AudioAssetCatalog {
 
   static Future<AudioAssetCatalog> load([AssetBundle? bundle]) async {
     final source = bundle ?? rootBundle;
-    final decoded = jsonDecode(await source.loadString(manifestPath))
-        as Map<String, dynamic>;
+    final decoded =
+        jsonDecode(await source.loadString(manifestPath))
+            as Map<String, dynamic>;
     return fromJson(decoded);
   }
 
@@ -210,10 +212,10 @@ class AudioAssetCatalog {
       throw const FormatException('Audio manifest assets must be a list.');
     }
     final total = ((decoded['counts'] as Map?)?['total'] as num?)?.toInt();
-    final required =
-        ((decoded['counts'] as Map?)?['required'] as num?)?.toInt();
-    final conditional =
-        ((decoded['counts'] as Map?)?['conditional'] as num?)?.toInt();
+    final required = ((decoded['counts'] as Map?)?['required'] as num?)
+        ?.toInt();
+    final conditional = ((decoded['counts'] as Map?)?['conditional'] as num?)
+        ?.toInt();
     if (total != requiredIds.length ||
         required != requiredIds.length ||
         conditional != 0 ||
@@ -223,8 +225,12 @@ class AudioAssetCatalog {
         'runtime assets and no conditional assets.',
       );
     }
-    return AudioAssetCatalog(rawAssets.map((item) =>
-        AudioAssetRecord.fromJson((item as Map).cast<String, dynamic>())));
+    return AudioAssetCatalog(
+      rawAssets.map(
+        (item) =>
+            AudioAssetRecord.fromJson((item as Map).cast<String, dynamic>()),
+      ),
+    );
   }
 
   AudioAssetRecord operator [](String id) {

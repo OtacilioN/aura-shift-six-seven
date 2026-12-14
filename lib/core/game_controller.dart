@@ -27,12 +27,13 @@ const achievementIds = <String>[
 enum CyclePhase { six, seven }
 
 class AuraComplementQuote {
-  const AuraComplementQuote(
-      {required this.upgradeId,
-      required this.level,
-      required this.price,
-      required this.spend,
-      required this.missing});
+  const AuraComplementQuote({
+    required this.upgradeId,
+    required this.level,
+    required this.price,
+    required this.spend,
+    required this.missing,
+  });
   final String upgradeId;
   final int level;
   final BigInt price;
@@ -44,13 +45,13 @@ enum UpgradeRequirementKind { totalAura, upgradeLevel }
 
 class UpgradeRequirement {
   const UpgradeRequirement.totalAura(this.total)
-      : kind = UpgradeRequirementKind.totalAura,
-        upgradeId = null,
-        level = 0;
+    : kind = UpgradeRequirementKind.totalAura,
+      upgradeId = null,
+      level = 0;
 
   const UpgradeRequirement.upgradeLevel(this.upgradeId, this.level)
-      : kind = UpgradeRequirementKind.upgradeLevel,
-        total = null;
+    : kind = UpgradeRequirementKind.upgradeLevel,
+      total = null;
 
   final UpgradeRequirementKind kind;
   final BigInt? total;
@@ -98,88 +99,97 @@ class Upgrade {
 
 final upgrades = <Upgrade>[
   Upgrade(
-      id: 'TECH-01',
-      nameKey: 'content.tech_01.name',
-      descriptionKey: 'content.tech_01.description',
-      baseCost: BigInt.from(45),
-      base20: BigInt.from(20),
-      isTechnique: true),
+    id: 'TECH-01',
+    nameKey: 'content.tech_01.name',
+    descriptionKey: 'content.tech_01.description',
+    baseCost: BigInt.from(45),
+    base20: BigInt.from(20),
+    isTechnique: true,
+  ),
   Upgrade(
-      id: 'TECH-02',
-      nameKey: 'content.tech_02.name',
-      descriptionKey: 'content.tech_02.description',
-      baseCost: BigInt.from(67),
-      base20: BigInt.from(100),
-      isTechnique: true,
-      requiredTotal: BigInt.from(1000)),
+    id: 'TECH-02',
+    nameKey: 'content.tech_02.name',
+    descriptionKey: 'content.tech_02.description',
+    baseCost: BigInt.from(67),
+    base20: BigInt.from(100),
+    isTechnique: true,
+    requiredTotal: BigInt.from(1000),
+  ),
   Upgrade(
-      id: 'TECH-03',
-      nameKey: 'content.tech_03.name',
-      descriptionKey: 'content.tech_03.description',
-      baseCost: BigInt.from(67000),
-      base20: BigInt.from(10000),
-      isTechnique: true,
-      requiredTotal: BigInt.from(1000000)),
+    id: 'TECH-03',
+    nameKey: 'content.tech_03.name',
+    descriptionKey: 'content.tech_03.description',
+    baseCost: BigInt.from(67000),
+    base20: BigInt.from(10000),
+    isTechnique: true,
+    requiredTotal: BigInt.from(1000000),
+  ),
   Upgrade(
-      id: 'TECH-04',
-      nameKey: 'content.tech_04.name',
-      descriptionKey: 'content.tech_04.description',
-      baseCost: BigInt.from(67000000),
-      base20: BigInt.from(10000000),
-      isTechnique: true,
-      requiredTotal: BigInt.from(1000000000)),
+    id: 'TECH-04',
+    nameKey: 'content.tech_04.name',
+    descriptionKey: 'content.tech_04.description',
+    baseCost: BigInt.from(67000000),
+    base20: BigInt.from(10000000),
+    isTechnique: true,
+    requiredTotal: BigInt.from(1000000000),
+  ),
   Upgrade(
-      id: 'TECH-05',
-      nameKey: 'content.tech_05.name',
-      descriptionKey: 'content.tech_05.description',
-      baseCost: BigInt.from(67000000000),
-      base20: BigInt.from(10000000000),
-      isTechnique: true,
-      requiredTotal: BigInt.from(1000000000000)),
+    id: 'TECH-05',
+    nameKey: 'content.tech_05.name',
+    descriptionKey: 'content.tech_05.description',
+    baseCost: BigInt.from(67000000000),
+    base20: BigInt.from(10000000000),
+    isTechnique: true,
+    requiredTotal: BigInt.from(1000000000000),
+  ),
   Upgrade(
-      id: 'TECH-06',
-      nameKey: 'content.tech_06.name',
-      descriptionKey: 'content.tech_06.description',
-      baseCost: BigInt.from(67000000000000),
-      base20: BigInt.from(10000000000000),
-      isTechnique: true,
-      requiredTotal: BigInt.from(_ascensionThreshold)),
+    id: 'TECH-06',
+    nameKey: 'content.tech_06.name',
+    descriptionKey: 'content.tech_06.description',
+    baseCost: BigInt.from(67000000000000),
+    base20: BigInt.from(10000000000000),
+    isTechnique: true,
+    requiredTotal: BigInt.from(_ascensionThreshold),
+  ),
   ..._branch('A', 'item_a', 270, 15),
   ..._branch('B', 'item_b', 270, 15),
   ..._branch('C', 'item_c', 270, 15),
   Upgrade(
-      id: 'ITEM-CONV-01',
-      nameKey: 'content.item_conv_01.name',
-      descriptionKey: 'content.item_conv_01.description',
-      baseCost: BigInt.from(6700),
-      base20: BigInt.from(150),
-      isTechnique: false,
-      requiredTotal: BigInt.from(1000),
-      prerequisite: 'ROOTS-10',
-      prerequisiteLevel: 10,
-      branch: 'Spectrum'),
+    id: 'ITEM-CONV-01',
+    nameKey: 'content.item_conv_01.name',
+    descriptionKey: 'content.item_conv_01.description',
+    baseCost: BigInt.from(6700),
+    base20: BigInt.from(150),
+    isTechnique: false,
+    requiredTotal: BigInt.from(1000),
+    prerequisite: 'ROOTS-10',
+    prerequisiteLevel: 10,
+    branch: 'Spectrum',
+  ),
   Upgrade(
-      id: 'ITEM-CONV-02',
-      nameKey: 'content.item_conv_02.name',
-      descriptionKey: 'content.item_conv_02.description',
-      baseCost: BigInt.from(26800000),
-      base20: BigInt.from(67000),
-      isTechnique: false,
-      requiredTotal: BigInt.from(1000000000),
-      prerequisite: 'DEPTH-03',
-      prerequisiteLevel: 25,
-      branch: 'Spectrum'),
+    id: 'ITEM-CONV-02',
+    nameKey: 'content.item_conv_02.name',
+    descriptionKey: 'content.item_conv_02.description',
+    baseCost: BigInt.from(26800000),
+    base20: BigInt.from(67000),
+    isTechnique: false,
+    requiredTotal: BigInt.from(1000000000),
+    prerequisite: 'DEPTH-03',
+    prerequisiteLevel: 25,
+    branch: 'Spectrum',
+  ),
   Upgrade(
-      id: 'ITEM-CONV-03',
-      nameKey: 'content.item_conv_03.name',
-      descriptionKey: 'content.item_conv_03.description',
-      baseCost: BigInt.from(670000000000000),
-      base20: BigInt.from(268000000000),
-      isTechnique: false,
-      requiredTotal: BigInt.from(_ascensionThreshold),
-      prerequisite: 'DEPTH-05',
-      prerequisiteLevel: 50,
-      branch: 'Spectrum'),
+    id: 'ITEM-CONV-03',
+    nameKey: 'content.item_conv_03.name',
+    descriptionKey: 'content.item_conv_03.description',
+    baseCost: BigInt.from(670000000000000),
+    base20: BigInt.from(268000000000),
+    isTechnique: false,
+    requiredTotal: BigInt.from(_ascensionThreshold),
+    prerequisite: 'DEPTH-05',
+    prerequisiteLevel: 50,
+    branch: 'Spectrum',
+  ),
 ];
 
 List<Upgrade> _branch(String branch, String key, int rootCost, int root20) {
@@ -188,19 +198,20 @@ List<Upgrade> _branch(String branch, String key, int rootCost, int root20) {
   const totals = [0, 1000, 1000000, 1000000000, 1000000000000];
   const gates = [0, 10, 25, 50, 100];
   return List.generate(
-      5,
-      (i) => Upgrade(
-            id: 'ITEM-$branch-0${i + 1}',
-            nameKey: 'content.${key}_0${i + 1}.name',
-            descriptionKey: 'content.${key}_0${i + 1}.description',
-            baseCost: BigInt.from(i == 0 ? rootCost : costs[i]),
-            base20: BigInt.from(i == 0 ? root20 : effects[i]),
-            isTechnique: false,
-            requiredTotal: BigInt.from(totals[i]),
-            prerequisite: i == 0 ? 'TECH-01' : 'ITEM-$branch-0$i',
-            prerequisiteLevel: i == 0 ? 1 : gates[i],
-            branch: branch,
-          ));
+    5,
+    (i) => Upgrade(
+      id: 'ITEM-$branch-0${i + 1}',
+      nameKey: 'content.${key}_0${i + 1}.name',
+      descriptionKey: 'content.${key}_0${i + 1}.description',
+      baseCost: BigInt.from(i == 0 ? rootCost : costs[i]),
+      base20: BigInt.from(i == 0 ? root20 : effects[i]),
+      isTechnique: false,
+      requiredTotal: BigInt.from(totals[i]),
+      prerequisite: i == 0 ? 'TECH-01' : 'ITEM-$branch-0$i',
+      prerequisiteLevel: i == 0 ? 1 : gates[i],
+      branch: branch,
+    ),
+  );
 }
 
 class GameController extends ChangeNotifier {
@@ -240,7 +251,9 @@ class GameController extends ChangeNotifier {
     controller.resume();
     if (startTicker) {
       controller._ticker = Timer.periodic(
-          const Duration(milliseconds: 500), (_) => controller.integrate());
+        const Duration(milliseconds: 500),
+        (_) => controller.integrate(),
+      );
     }
     return controller;
   }
@@ -257,14 +270,15 @@ class GameController extends ChangeNotifier {
       _data['ascensions'] = 0;
     }
     final ascensions = _int('ascensions');
-    final storedAscensionAura =
-        BigInt.tryParse('${_data['ascensionAura'] ?? ''}');
+    final storedAscensionAura = BigInt.tryParse(
+      '${_data['ascensionAura'] ?? ''}',
+    );
     var migratedAscensionAura =
         storedAscensionAura != null && storedAscensionAura >= BigInt.zero
-            ? storedAscensionAura
-            : _data['balanceVersion'] == balanceVersion
-                ? _ascensionAuraForMultiplier(multiplier)
-                : _legacyAscensionAura();
+        ? storedAscensionAura
+        : _data['balanceVersion'] == balanceVersion
+        ? _ascensionAuraForMultiplier(multiplier)
+        : _legacyAscensionAura();
     final minimum = BigInt.from(ascensions) * BigInt.from(_ascensionThreshold);
     if (migratedAscensionAura < minimum) {
       migratedAscensionAura = minimum;
@@ -286,13 +300,14 @@ class GameController extends ChangeNotifier {
     final requested = storedEquipped is List
         ? storedEquipped.whereType<String>()
         : legacyEquipped is String
-            ? <String>[legacyEquipped]
-            : const <String>[];
+        ? <String>[legacyEquipped]
+        : const <String>[];
     final ownedSet = owned.toSet();
 
     _data['appearances'] = owned;
-    _data['equippedAppearances'] =
-        _orderedAppearanceIds(requested.where(ownedSet.contains));
+    _data['equippedAppearances'] = _orderedAppearanceIds(
+      requested.where(ownedSet.contains),
+    );
     _data.remove('equipped');
   }
 
@@ -300,7 +315,8 @@ class GameController extends ChangeNotifier {
     final requested = ids.toSet();
     return upgrades
         .where(
-            (upgrade) => !upgrade.isTechnique && requested.contains(upgrade.id))
+          (upgrade) => !upgrade.isTechnique && requested.contains(upgrade.id),
+        )
         .map((upgrade) => upgrade.id)
         .toList(growable: false);
   }
@@ -315,17 +331,18 @@ class GameController extends ChangeNotifier {
     final ascensions = _int('ascensions');
     final estimate = ascensions > 0
         ? bonus *
-            bonus *
-            BigInt.from(_ascensionScale) ~/
-            BigInt.from(ascensions)
+              bonus *
+              BigInt.from(_ascensionScale) ~/
+              BigInt.from(ascensions)
         : bonus * bonus * BigInt.from(_ascensionScale);
     final minimum = BigInt.from(ascensions) * BigInt.from(_ascensionThreshold);
     return estimate > minimum ? estimate : minimum;
   }
 
   BigInt _ascensionAuraForMultiplier(BigInt value) {
-    final bonus =
-        value > BigInt.from(100) ? value - BigInt.from(100) : BigInt.zero;
+    final bonus = value > BigInt.from(100)
+        ? value - BigInt.from(100)
+        : BigInt.zero;
     return bonus * bonus * BigInt.from(_ascensionScale);
   }
 
@@ -348,20 +365,22 @@ class GameController extends ChangeNotifier {
   bool get reduceMotion => _data['reduceMotion'] == true;
   bool get highContrast => _data['highContrast'] == true;
   Set<String> get achievements => Set<String>.from(
-      (_data['achievements'] as List? ?? const []).whereType<String>());
-  Map<String, int> get levels => Map<String, int>.fromEntries((_data['levels']
-              as Map? ??
-          const {})
-      .entries
-      .where((entry) => entry.value is num)
-      .map((entry) => MapEntry('${entry.key}', (entry.value as num).toInt())));
+    (_data['achievements'] as List? ?? const []).whereType<String>(),
+  );
+  Map<String, int> get levels => Map<String, int>.fromEntries(
+    (_data['levels'] as Map? ?? const {}).entries
+        .where((entry) => entry.value is num)
+        .map((entry) => MapEntry('${entry.key}', (entry.value as num).toInt())),
+  );
   List<String> get appearances => List<String>.from(
-      (_data['appearances'] as List? ?? const []).whereType<String>());
+    (_data['appearances'] as List? ?? const []).whereType<String>(),
+  );
   Set<String> get equippedAppearances => Set<String>.unmodifiable(
-        (_data['equippedAppearances'] as List? ?? const []).whereType<String>(),
-      );
+    (_data['equippedAppearances'] as List? ?? const []).whereType<String>(),
+  );
   Set<String> get transformations => Set<String>.from(
-      (_data['transformations'] as List? ?? const []).cast<String>());
+    (_data['transformations'] as List? ?? const []).cast<String>(),
+  );
   Set<String> get seals =>
       Set<String>.from((_data['seals'] as List? ?? const []).cast<String>());
   bool get returnBonusAvailable =>
@@ -374,11 +393,13 @@ class GameController extends ChangeNotifier {
 
   BigInt get returnBase =>
       BigInt.tryParse(
-          '${(_data['returnReward'] as Map?)?['baseQuanta'] ?? '0'}') ??
+        '${(_data['returnReward'] as Map?)?['baseQuanta'] ?? '0'}',
+      ) ??
       BigInt.zero;
   BigInt get returnBonus =>
       BigInt.tryParse(
-          '${(_data['returnReward'] as Map?)?['bonusQuanta'] ?? '0'}') ??
+        '${(_data['returnReward'] as Map?)?['bonusQuanta'] ?? '0'}',
+      ) ??
       BigInt.zero;
 
   BigInt _big(String key, [String fallback = '0']) =>
@@ -399,17 +420,23 @@ class GameController extends ChangeNotifier {
           (level ~/ 100));
   BigInt get power20 =>
       BigInt.from(20) +
-      upgrades.where((u) => u.isTechnique).fold(
-          BigInt.zero,
-          (sum, u) =>
-              sum +
-              u.base20 *
-                  BigInt.from(level(u.id) * milestoneFactor(level(u.id))));
-  BigInt get passive20 => upgrades.where((u) => !u.isTechnique).fold(
-      BigInt.zero,
-      (sum, u) =>
-          sum +
-          u.base20 * BigInt.from(level(u.id) * milestoneFactor(level(u.id))));
+      upgrades
+          .where((u) => u.isTechnique)
+          .fold(
+            BigInt.zero,
+            (sum, u) =>
+                sum +
+                u.base20 *
+                    BigInt.from(level(u.id) * milestoneFactor(level(u.id))),
+          );
+  BigInt get passive20 => upgrades
+      .where((u) => !u.isTechnique)
+      .fold(
+        BigInt.zero,
+        (sum, u) =>
+            sum +
+            u.base20 * BigInt.from(level(u.id) * milestoneFactor(level(u.id))),
+      );
   BigInt get powerNumerator => power20 * multiplier;
   BigInt get passiveNumerator => passive20 * multiplier;
   BigInt price(Upgrade upgrade, [int? atLevel]) {
@@ -442,10 +469,12 @@ class GameController extends ChangeNotifier {
           UpgradeRequirement.upgradeLevel('ITEM-$branch-05', 50),
       ]);
     } else if (prerequisite != null) {
-      requirements.add(UpgradeRequirement.upgradeLevel(
-        prerequisite,
-        upgrade.prerequisiteLevel,
-      ));
+      requirements.add(
+        UpgradeRequirement.upgradeLevel(
+          prerequisite,
+          upgrade.prerequisiteLevel,
+        ),
+      );
     }
     return List.unmodifiable(requirements);
   }
@@ -567,8 +596,8 @@ class GameController extends ChangeNotifier {
       _data['returnReward'] = <String, dynamic>{
         'id': '${leftAt}_$valid',
         'baseQuanta': base.toString(),
-        'bonusQuanta':
-            (bonusEligible ? base ~/ BigInt.from(5) : BigInt.zero).toString(),
+        'bonusQuanta': (bonusEligible ? base ~/ BigInt.from(5) : BigInt.zero)
+            .toString(),
         'baseStatus': 'credited',
         'bonusStatus': bonusEligible ? 'available' : 'unavailable',
       };
@@ -642,7 +671,7 @@ class GameController extends ChangeNotifier {
       'FORM-02': 1000000,
       'FORM-03': 1000000000,
       'FORM-04': 1000000000000,
-      'FORM-05': _ascensionThreshold
+      'FORM-05': _ascensionThreshold,
     };
     final nextForms = transformations;
     for (final entry in forms.entries) {
@@ -684,8 +713,11 @@ class GameController extends ChangeNotifier {
       _unlock('ACH-V-04');
     }
     if (u.id.startsWith('ITEM-CONV')) _unlock('ACH-S-05');
-    if (['ITEM-CONV-01', 'ITEM-CONV-02', 'ITEM-CONV-03']
-        .every((id) => level(id) > 0)) {
+    if ([
+      'ITEM-CONV-01',
+      'ITEM-CONV-02',
+      'ITEM-CONV-03',
+    ].every((id) => level(id) > 0)) {
       _unlock('ACH-S-06');
     }
     if (available == BigInt.from(67)) _unlock('ACH-S-03');
@@ -724,8 +756,10 @@ class GameController extends ChangeNotifier {
     final firstAcquisition = owned.add(item);
     _data['appearances'] = _orderedAppearanceIds(owned);
     if (!firstAcquisition) return;
-    _data['equippedAppearances'] =
-        _orderedAppearanceIds({...equippedAppearances, item});
+    _data['equippedAppearances'] = _orderedAppearanceIds({
+      ...equippedAppearances,
+      item,
+    });
   }
 
   AuraComplementQuote? complementQuote(Upgrade upgrade, {int nowMillis = 0}) {
@@ -736,18 +770,20 @@ class GameController extends ChangeNotifier {
         BigInt.from(10) * current < BigInt.from(10) * nextPrice)) {
       return null;
     }
-    final now =
-        nowMillis == 0 ? DateTime.now().millisecondsSinceEpoch : nowMillis;
+    final now = nowMillis == 0
+        ? DateTime.now().millisecondsSinceEpoch
+        : nowMillis;
     final recent = _complementUses()
         .where((at) => now - at >= 0 && now - at < 86400000)
         .toList();
     if (recent.length >= 3) return null;
     return AuraComplementQuote(
-        upgradeId: upgrade.id,
-        level: level(upgrade.id),
-        price: nextPrice,
-        spend: current,
-        missing: nextPrice - current);
+      upgradeId: upgrade.id,
+      level: level(upgrade.id),
+      price: nextPrice,
+      spend: current,
+      missing: nextPrice - current,
+    );
   }
 
   AuraComplementQuote? beginComplement(Upgrade upgrade, {int nowMillis = 0}) {
@@ -764,8 +800,11 @@ class GameController extends ChangeNotifier {
     return quote;
   }
 
-  bool redeemComplement(AuraComplementQuote quote,
-      {required bool rewarded, int nowMillis = 0}) {
+  bool redeemComplement(
+    AuraComplementQuote quote, {
+    required bool rewarded,
+    int nowMillis = 0,
+  }) {
     if (!rewarded) return false;
     final upgrade = upgrades.where((u) => u.id == quote.upgradeId).firstOrNull;
     if (upgrade == null ||
@@ -792,22 +831,30 @@ class GameController extends ChangeNotifier {
       _unlock('ACH-V-04');
     }
     if (upgrade.id.startsWith('ITEM-CONV')) _unlock('ACH-S-05');
-    if (['ITEM-CONV-01', 'ITEM-CONV-02', 'ITEM-CONV-03']
-        .every((id) => level(id) > 0)) {
+    if ([
+      'ITEM-CONV-01',
+      'ITEM-CONV-02',
+      'ITEM-CONV-03',
+    ].every((id) => level(id) > 0)) {
       _unlock('ACH-S-06');
     }
-    final now =
-        nowMillis == 0 ? DateTime.now().millisecondsSinceEpoch : nowMillis;
-    _data['complementUses'] =
-        [..._complementUses(), now].where((at) => now - at < 86400000).toList();
+    final now = nowMillis == 0
+        ? DateTime.now().millisecondsSinceEpoch
+        : nowMillis;
+    _data['complementUses'] = [
+      ..._complementUses(),
+      now,
+    ].where((at) => now - at < 86400000).toList();
     _data.remove('complementQuote');
     _persist(notify: true);
     return true;
   }
 
-  List<int> _complementUses() =>
-      List<int>.from((_data['complementUses'] as List? ?? const [])
-          .map((value) => (value as num).toInt()));
+  List<int> _complementUses() => List<int>.from(
+    (_data['complementUses'] as List? ?? const []).map(
+      (value) => (value as num).toInt(),
+    ),
+  );
 
   /// The save body is intentionally portable: every economic integer is decimal text.
   String exportState() {
@@ -820,7 +867,7 @@ class GameController extends ChangeNotifier {
       'arithVersion': 'arith-v1',
       'balanceVersion': balanceVersion,
       'ascensionAura': ascensionAura.toString(),
-      'exportedAt': DateTime.now().toUtc().toIso8601String()
+      'exportedAt': DateTime.now().toUtc().toIso8601String(),
     });
   }
 
@@ -840,18 +887,22 @@ class GameController extends ChangeNotifier {
       for (final key in ['available', 'total', 'journey', 'remainder']) {
         if (BigInt.tryParse('${candidate[key] ?? '0'}') == null) return false;
       }
-      final candidateAvailable =
-          BigInt.tryParse('${candidate['available'] ?? '0'}')!;
-      final candidateJourney =
-          BigInt.tryParse('${candidate['journey'] ?? '0'}')!;
+      final candidateAvailable = BigInt.tryParse(
+        '${candidate['available'] ?? '0'}',
+      )!;
+      final candidateJourney = BigInt.tryParse(
+        '${candidate['journey'] ?? '0'}',
+      )!;
       final candidateTotal = BigInt.tryParse('${candidate['total'] ?? '0'}')!;
-      final candidateRemainder =
-          BigInt.tryParse('${candidate['remainder'] ?? '0'}')!;
+      final candidateRemainder = BigInt.tryParse(
+        '${candidate['remainder'] ?? '0'}',
+      )!;
       final candidateAscensionAura = candidate['ascensionAura'] == null
           ? null
           : BigInt.tryParse('${candidate['ascensionAura']}');
-      final candidateMultiplier =
-          BigInt.tryParse('${candidate['multiplier'] ?? '100'}');
+      final candidateMultiplier = BigInt.tryParse(
+        '${candidate['multiplier'] ?? '100'}',
+      );
       final candidateAscensions = candidate['ascensions'] ?? 0;
       if (candidateAvailable < BigInt.zero ||
           candidateJourney < candidateAvailable ||
@@ -945,8 +996,9 @@ class GameController extends ChangeNotifier {
   bool get canAscend =>
       !returnBonusAvailable && journey >= BigInt.from(_ascensionThreshold);
   BigInt ascensionGain() {
-    final projectedMultiplier =
-        _multiplierForAscensionAura(ascensionAura + journey);
+    final projectedMultiplier = _multiplierForAscensionAura(
+      ascensionAura + journey,
+    );
     return projectedMultiplier > multiplier
         ? projectedMultiplier - multiplier
         : BigInt.zero;
@@ -984,8 +1036,9 @@ class GameController extends ChangeNotifier {
 
   Future<void> _persist({bool notify = false}) async {
     final serialized = jsonEncode(_data);
-    _writeQueue =
-        _writeQueue.then((_) => _prefs.setString('save-v1', serialized));
+    _writeQueue = _writeQueue.then(
+      (_) => _prefs.setString('save-v1', serialized),
+    );
     await _writeQueue;
     if (notify && !_disposed) notifyListeners();
   }

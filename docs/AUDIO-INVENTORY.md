@@ -2,9 +2,8 @@
 
 > Contrato de runtime `audio-inventory-v2`. A trilha selecionada em 12 de julho
 > de 2026 contém sete faixas completas e substitui as nove renderizações
-> musicais procedurais no app. `Boss Shift` é o tema principal, mas participa
-> do mesmo sorteio de abertura das outras seis faixas. Os 35 SFX da revisão
-> anterior permanecem inalterados. O snapshot v1
+> musicais procedurais no app. A faixa de abertura é sorteada por sessão. Os 35
+> SFX da revisão anterior permanecem inalterados. O snapshot v1
 > permanece apenas como metadado histórico dos SFX herdados; os binários das nove
 > músicas substituídas foram removidos. O runtime usa `audio-manifest-v2.json`.
 
@@ -35,25 +34,23 @@ provenance/audio/
 
 ## Trilha selecionada
 
-| Catálogo | ID estável | Título | Master/runtime | Marker de loop | Duração aprox. | Papel |
+| Ordem | ID estável | Título | Master/runtime | Loop no runtime | Duração aprox. | Papel |
 | ---: | --- | --- | --- | --- | ---: | --- |
-| 1 | `MUS-BOSS-SHIFT` | Boss Shift | `mus_boss_shift.wav/.ogg` | não | 26,48 s | tema principal |
-| 2 | `MUS-NEON-DRIFT-67` | Neon Drift 67 | `mus_neon_drift_67.wav/.ogg` | não | 25,60 s | playlist |
-| 3 | `MUS-AURA-NO-RETROVISOR` | Aura no Retrovisor | `mus_aura_no_retrovisor.wav/.ogg` | não | 27,04 s | playlist |
-| 4 | `MUS-PASSINHO-DE-AURA` | Passinho de Aura | `mus_passinho_de_aura.wav/.ogg` | não | 23,27 s | playlist |
-| 5 | `MUS-SIXSEVEN-NO-FLUXO` | SixSeven no Fluxo | `mus_sixseven_no_fluxo.wav/.ogg` | não | 24,30 s | playlist |
-| 6 | `MUS-PHASE-BLOOM` | Phase Bloom | `mus_phase_bloom.wav/.ogg` | não | 22,07 s | playlist |
-| 7 | `MUS-RITUAL-6-7` | Ritual 6/7 | `mus_ritual_6_7.wav/.ogg` | não | 29,09 s | playlist |
+| 1 | `MUS-BOSS-SHIFT` | Boss Shift | `mus_boss_shift.wav/.ogg` | sim | 26,48 s | trilha por menu |
+| 2 | `MUS-NEON-DRIFT-67` | Neon Drift 67 | `mus_neon_drift_67.wav/.ogg` | sim | 25,60 s | trilha por menu |
+| 3 | `MUS-AURA-NO-RETROVISOR` | Aura no Retrovisor | `mus_aura_no_retrovisor.wav/.ogg` | sim | 27,04 s | trilha por menu |
+| 4 | `MUS-PASSINHO-DE-AURA` | Passinho de Aura | `mus_passinho_de_aura.wav/.ogg` | sim | 23,27 s | trilha por menu |
+| 5 | `MUS-SIXSEVEN-NO-FLUXO` | SixSeven no Fluxo | `mus_sixseven_no_fluxo.wav/.ogg` | sim | 24,30 s | trilha por menu |
+| 6 | `MUS-PHASE-BLOOM` | Phase Bloom | `mus_phase_bloom.wav/.ogg` | sim | 22,07 s | trilha por menu |
+| 7 | `MUS-RITUAL-6-7` | Ritual 6/7 | `mus_ritual_6_7.wav/.ogg` | sim | 29,09 s | trilha por menu |
 
 Os WAVs recebidos são preservados byte a byte como fontes PCM24/44,1 kHz. O
 importador gera masters PCM24/48 kHz por resample polifásico, apenas atenua cada
 faixa para `-16 LUFS-I` e exporta Ogg/Vorbis q6. Não há compressão ou limiter na
-conversão. As faixas são completas e não possuem markers de loop; o controlador
-seleciona uma ordem aleatória por sessão e toca a faixa vigente em loop. Trocar
-entre Jogar, Loja, Coleção e Ajustes avança para a próxima faixa com crossfade
-equal-power de `1 s`; intensidade, duração e conclusão do arquivo não avançam a
-sequência. As sete faixas são usadas uma vez antes de novo embaralhamento, sem
-repetição imediata entre ciclos.
+conversão. As faixas são completas e não possuem markers de loop; o runtime
+reproduz a faixa escolhida em loop até a troca de menu. A sequência é sorteada
+na abertura da sessão, usa cada faixa antes de embaralhar novamente, impede
+repetição imediata e faz crossfade equal-power de um segundo entre menus.
 
 ## Ciclo Six-Seven
 
@@ -185,9 +182,8 @@ são alterados nem carregados pelo app; documentam o lote procedural anterior.
 
 - todos os masters em `48 kHz / 24-bit`, sem clipping;
 - sete fontes originais com hashes preservados e sete runtimes normalizados;
-- escolha inicial e ordem da sessão determinísticas sob fonte aleatória injetada;
-- loop sem avanço por posição ou conclusão, troca por menu e shuffle bag 7/7 sem repetição imediata;
-- crossfade entre menus sem clique perceptível; SFX curto em WAV PCM16 sem padding;
+- avanço por posição e fallback por conclusão sem pular ou duplicar faixa;
+- crossfade sem clique perceptível; SFX curto em WAV PCM16 sem padding;
 - mix mono sem cancelamento que remova kick, sub, Six ou Seven;
 - limites de loudness/pico de `AUDIO-DIRECTION.md` aprovados;
 - pausa, background, anúncio e retomada não duplicam música ou SFX.
@@ -214,9 +210,8 @@ são alterados nem carregados pelo app; documentam o lote procedural anterior.
 
 O pacote aprovado é empacotado pelo Flutter e os sons possuem disparadores de
 domínio para Ciclo, UI, Loja, Coleção, progressão, retorno, Ascensão e anúncios.
-A abertura sorteia uma das sete faixas; cada menu mantém sua faixa em loop e uma
-troca de menu consome a próxima entrada da sequência da sessão. A cadência
-continua controlando apresentação/SFX, nunca música ou economia. A promoção de
-release ainda exige termos comerciais do gerador, similaridade/fadiga e teste
-Android de crossfade entre menus, latência, foco/retomada, além de 9/9 padrões
-hápticos.
+A faixa de abertura e a sequência de menus são sorteadas a cada sessão; a
+cadência continua controlando apresentação/SFX, nunca música ou economia. A
+promoção de release ainda exige termos comerciais do gerador,
+similaridade/fadiga e teste Android de crossfade, latência, foco/retomada, além
+de 9/9 padrões hápticos.

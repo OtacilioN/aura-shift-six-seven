@@ -1,6 +1,6 @@
 # Aura Shift: Six Seven — Plano de Simulação da Economia
 
-> Status: perfis, estratégias, parâmetros, `arith-v1` e critérios de `balance-gate-v1` definidos; não existe simulador executável nem resultado integral do gate.
+> Status: perfis, estratégias, parâmetros, `arith-v1` e `balance-gate-v1` aprovados; execuções e resultados ainda serão produzidos.
 
 ## Objetivo
 

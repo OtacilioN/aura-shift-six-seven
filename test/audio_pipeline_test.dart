@@ -21,167 +21,194 @@ void main() {
     catalog = await AudioAssetCatalog.load();
   });
 
-  test('approved catalog is exact and every one of its 42 IDs has a consumer',
-      () {
-    final catalogIds = catalog.all.map((record) => record.id).toSet();
-    final consumerIds = AuraAudioController.consumerAssetIds.values
-        .expand((ids) => ids)
-        .toSet();
-    expect(catalogIds, hasLength(42));
-    expect(consumerIds, catalogIds);
-    expect(catalog.music, hasLength(7));
-    expect(catalog.soundEffects, hasLength(35));
-    expect(AudioIds.soundtrack.first, AudioIds.bossShift);
-    expect(catalog[AudioIds.bossShift].loop, isFalse);
-  });
+  test(
+    'approved catalog is exact and every one of its 42 IDs has a consumer',
+    () {
+      final catalogIds = catalog.all.map((record) => record.id).toSet();
+      final consumerIds = AuraAudioController.consumerAssetIds.values
+          .expand((ids) => ids)
+          .toSet();
+      expect(catalogIds, hasLength(42));
+      expect(consumerIds, catalogIds);
+      expect(catalog.music, hasLength(7));
+      expect(catalog.soundEffects, hasLength(35));
+      expect(AudioIds.soundtrack.first, AudioIds.bossShift);
+      expect(catalog[AudioIds.bossShift].loop, isFalse);
+    },
+  );
 
-  test('catalog fails closed on unapproved, escaping, and duplicate records',
-      () async {
-    final source = jsonDecode(
-      await rootBundle.loadString(AudioAssetCatalog.manifestPath),
-    ) as Map<String, dynamic>;
+  test(
+    'catalog fails closed on unapproved, escaping, and duplicate records',
+    () async {
+      final source =
+          jsonDecode(
+                await rootBundle.loadString(AudioAssetCatalog.manifestPath),
+              )
+              as Map<String, dynamic>;
 
-    Map<String, dynamic> clone() =>
-        jsonDecode(jsonEncode(source)) as Map<String, dynamic>;
+      Map<String, dynamic> clone() =>
+          jsonDecode(jsonEncode(source)) as Map<String, dynamic>;
 
-    final unapproved = clone()..['status'] = 'candidate-reviewed';
-    expect(() => AudioAssetCatalog.fromJson(unapproved), throwsFormatException);
+      final unapproved = clone()..['status'] = 'candidate-reviewed';
+      expect(
+        () => AudioAssetCatalog.fromJson(unapproved),
+        throwsFormatException,
+      );
 
-    final escaping = clone();
-    (escaping['assets'] as List).first['runtimePath'] =
-        'assets/audio/../outside.wav';
-    expect(() => AudioAssetCatalog.fromJson(escaping), throwsFormatException);
+      final escaping = clone();
+      (escaping['assets'] as List).first['runtimePath'] =
+          'assets/audio/../outside.wav';
+      expect(() => AudioAssetCatalog.fromJson(escaping), throwsFormatException);
 
-    final duplicate = clone();
-    final assets = duplicate['assets'] as List;
-    assets[1]['id'] = assets.first['id'];
-    expect(() => AudioAssetCatalog.fromJson(duplicate), throwsFormatException);
-  });
+      final duplicate = clone();
+      final assets = duplicate['assets'] as List;
+      assets[1]['id'] = assets.first['id'];
+      expect(
+        () => AudioAssetCatalog.fromJson(duplicate),
+        throwsFormatException,
+      );
+    },
+  );
 
-  test('shuffle bags exhaust all six variations without adjacent repetition',
-      () {
-    final bag = ShuffleBag<String>(AudioIds.six, random: Random(67));
-    final draws = List.generate(24, (_) => bag.next());
-    for (var offset = 0; offset < draws.length; offset += 6) {
-      expect(draws.skip(offset).take(6).toSet(), AudioIds.six.toSet());
-    }
-    for (var index = 1; index < draws.length; index++) {
-      expect(draws[index], isNot(draws[index - 1]));
-    }
-  });
+  test(
+    'shuffle bags exhaust all six variations without adjacent repetition',
+    () {
+      final bag = ShuffleBag<String>(AudioIds.six, random: Random(67));
+      final draws = List.generate(24, (_) => bag.next());
+      for (var offset = 0; offset < draws.length; offset += 6) {
+        expect(draws.skip(offset).take(6).toSet(), AudioIds.six.toSet());
+      }
+      for (var index = 1; index < draws.length; index++) {
+        expect(draws[index], isNot(draws[index - 1]));
+      }
+    },
+  );
 
   test('voice budget caps families and lets Seven displace the oldest Six', () {
     final budget = VoiceBudget();
-    final six1 = budget.reserve(const VoiceRequest(
-      bus: AudioBus.cycle,
-      priority: 20,
-      cycleFamily: CycleFamily.six,
-    ))!;
-    expect(
-      budget.reserve(const VoiceRequest(
+    final six1 = budget.reserve(
+      const VoiceRequest(
         bus: AudioBus.cycle,
         priority: 20,
         cycleFamily: CycleFamily.six,
-      )),
+      ),
+    )!;
+    expect(
+      budget.reserve(
+        const VoiceRequest(
+          bus: AudioBus.cycle,
+          priority: 20,
+          cycleFamily: CycleFamily.six,
+        ),
+      ),
       isNotNull,
     );
     expect(
-      budget.reserve(const VoiceRequest(
-        bus: AudioBus.cycle,
-        priority: 20,
-        cycleFamily: CycleFamily.six,
-      )),
+      budget.reserve(
+        const VoiceRequest(
+          bus: AudioBus.cycle,
+          priority: 20,
+          cycleFamily: CycleFamily.six,
+        ),
+      ),
       isNull,
     );
     for (var i = 0; i < 2; i++) {
       expect(
-        budget.reserve(const VoiceRequest(
-          bus: AudioBus.cycle,
-          priority: 30,
-          cycleFamily: CycleFamily.seven,
-        )),
+        budget.reserve(
+          const VoiceRequest(
+            bus: AudioBus.cycle,
+            priority: 30,
+            cycleFamily: CycleFamily.seven,
+          ),
+        ),
         isNotNull,
       );
     }
-    final thirdSeven = budget.reserve(const VoiceRequest(
-      bus: AudioBus.cycle,
-      priority: 30,
-      cycleFamily: CycleFamily.seven,
-    ));
+    final thirdSeven = budget.reserve(
+      const VoiceRequest(
+        bus: AudioBus.cycle,
+        priority: 30,
+        cycleFamily: CycleFamily.seven,
+      ),
+    );
     expect(thirdSeven?.evictedToken, six1.token);
     expect(budget.activeCount, 4);
   });
 
-  test('cadence uses completed-cycle EMA, attack, hysteresis, and idle release',
-      () {
-    final cadence = CadenceIntensity();
-    final tiers = <int, int>{};
-    for (var millis = 0; millis <= 1600; millis += 200) {
-      tiers[millis] = cadence.recordCycle(millis);
-    }
-    expect(tiers[800], lessThan(3));
-    expect(
+  test(
+    'cadence uses completed-cycle EMA, attack, hysteresis, and idle release',
+    () {
+      final cadence = CadenceIntensity();
+      final tiers = <int, int>{};
+      for (var millis = 0; millis <= 1600; millis += 200) {
+        tiers[millis] = cadence.recordCycle(millis);
+      }
+      expect(tiers[800], lessThan(3));
+      expect(
         tiers.entries.where((entry) => entry.key < 900),
-        everyElement(
-            predicate<MapEntry<int, int>>((entry) => entry.value < 3)));
-    expect(tiers[1600], 3);
-    expect(cadence.at(3400), 0);
-  });
+        everyElement(predicate<MapEntry<int, int>>((entry) => entry.value < 3)),
+      );
+      expect(tiers[1600], 3);
+      expect(cadence.at(3400), 0);
+    },
+  );
 
-  test('session-randomized music loops until the player changes menu',
-      () async {
-    SharedPreferences.setMockInitialValues({});
-    final game = await GameController.load();
-    final backend = _FakeAudioBackend();
-    final audio = await AuraAudioController.createForTesting(
-      catalog: catalog,
-      backend: backend,
-      store: _MemoryAudioSettingsStore(),
-    );
+  test(
+    'session-randomized music loops until the player changes menu',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final game = await GameController.load();
+      final backend = _FakeAudioBackend();
+      final audio = await AuraAudioController.createForTesting(
+        catalog: catalog,
+        backend: backend,
+        store: _MemoryAudioSettingsStore(),
+      );
 
-    await audio.start(game);
-    expect(backend.preloaded, hasLength(13));
-    expect(
-      backend.preloaded.where((path) => path.contains('sfx/cycle/sfx_')),
-      hasLength(12),
-    );
-    expect(
-        backend.preloaded, contains(catalog[AudioIds.returnOffline].cachePath));
-    expect(backend.layerCalls, isEmpty);
-    final selectedTracks = <String>[audio.currentSoundtrackId];
-    expect(AudioIds.soundtrack, contains(selectedTracks.single));
-    expect(backend.musicCalls, [catalog[selectedTracks.single].cachePath]);
-    expect(backend.musicLoops, [true]);
+      await audio.start(game);
+      expect(backend.preloaded, hasLength(13));
+      expect(
+        backend.preloaded.where((path) => path.contains('sfx/cycle/sfx_')),
+        hasLength(12),
+      );
+      expect(
+        backend.preloaded,
+        contains(catalog[AudioIds.returnOffline].cachePath),
+      );
+      expect(backend.layerCalls, isEmpty);
+      final selectedTracks = <String>[audio.currentSoundtrackId];
+      expect(AudioIds.soundtrack, contains(selectedTracks.single));
+      expect(backend.musicCalls, [catalog[selectedTracks.single].cachePath]);
+      expect(backend.musicLoops, [true]);
 
-    final openingHandle = backend.musicHandles.single;
-    openingHandle.emitPosition(catalog[selectedTracks.single].duration);
-    openingHandle.complete();
-    await Future<void>.delayed(Duration.zero);
-    expect(backend.musicCalls, hasLength(1));
+      final openingHandle = backend.musicHandles.single;
+      openingHandle.emitPosition(catalog[selectedTracks.single].duration);
+      openingHandle.complete();
+      await Future<void>.delayed(Duration.zero);
+      expect(backend.musicCalls, hasLength(1));
 
-    // Each menu gets the next track in the session's shuffled order. Tabs 2
-    // and 3 share a presentation context but are still separate menus.
-    for (final tab in [1, 2, 3, 0, 1, 2]) {
-      await audio.changeTab(tab);
-      selectedTracks.add(audio.currentSoundtrackId);
-    }
-    expect(
-      selectedTracks.toSet(),
-      AudioIds.soundtrack.toSet(),
-    );
-    expect(
-      backend.musicCalls,
-      selectedTracks.map((id) => catalog[id].cachePath).toList(),
-    );
-    expect(backend.musicLoops, everyElement(isTrue));
+      // Each menu gets the next track in the session's shuffled order. Tabs 2
+      // and 3 share a presentation context but are still separate menus.
+      for (final tab in [1, 2, 3, 0, 1, 2]) {
+        await audio.changeTab(tab);
+        selectedTracks.add(audio.currentSoundtrackId);
+      }
+      expect(selectedTracks.toSet(), AudioIds.soundtrack.toSet());
+      expect(
+        backend.musicCalls,
+        selectedTracks.map((id) => catalog[id].cachePath).toList(),
+      );
+      expect(backend.musicLoops, everyElement(isTrue));
 
-    await audio.changeTab(3);
-    expect(audio.currentSoundtrackId, isNot(selectedTracks.last));
-    expect(backend.musicCalls, hasLength(8));
+      await audio.changeTab(3);
+      expect(audio.currentSoundtrackId, isNot(selectedTracks.last));
+      expect(backend.musicCalls, hasLength(8));
 
-    audio.dispose();
-    game.dispose();
-  });
+      audio.dispose();
+      game.dispose();
+    },
+  );
 
   test('mute, independent volumes, and latest lifecycle state win', () async {
     SharedPreferences.setMockInitialValues({});
@@ -228,58 +255,60 @@ void main() {
     game.dispose();
   });
 
-  test('cold muted navigation primes the selected loop silently before fade-in',
-      () async {
-    SharedPreferences.setMockInitialValues({});
-    final game = await GameController.load();
-    final backend = _FakeAudioBackend();
-    final audio = await AuraAudioController.createForTesting(
-      catalog: catalog,
-      backend: backend,
-      store: _MemoryAudioSettingsStore({
-        'audio.musicMuted': true,
-      }),
-    );
+  test(
+    'cold muted navigation primes the selected loop silently before fade-in',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final game = await GameController.load();
+      final backend = _FakeAudioBackend();
+      final audio = await AuraAudioController.createForTesting(
+        catalog: catalog,
+        backend: backend,
+        store: _MemoryAudioSettingsStore({'audio.musicMuted': true}),
+      );
 
-    await audio.start(game);
-    expect(backend.musicCalls, isEmpty);
-    final openingTrack = audio.currentSoundtrackId;
+      await audio.start(game);
+      expect(backend.musicCalls, isEmpty);
+      final openingTrack = audio.currentSoundtrackId;
 
-    await audio.changeTab(1);
-    final selectedTrack = audio.currentSoundtrackId;
-    expect(selectedTrack, isNot(openingTrack));
-    expect(backend.musicCalls, isEmpty);
+      await audio.changeTab(1);
+      final selectedTrack = audio.currentSoundtrackId;
+      expect(selectedTrack, isNot(openingTrack));
+      expect(backend.musicCalls, isEmpty);
 
-    await audio.setMusicMuted(false);
-    expect(backend.musicCalls, [catalog[selectedTrack].cachePath]);
-    expect(backend.musicLoops, [true]);
-    expect(backend.musicStartVolumes, [0]);
-    expect(backend.resumeCount, 1);
-    expect(backend.volumeCalls.last, closeTo(.72, 1e-10));
+      await audio.setMusicMuted(false);
+      expect(backend.musicCalls, [catalog[selectedTrack].cachePath]);
+      expect(backend.musicLoops, [true]);
+      expect(backend.musicStartVolumes, [0]);
+      expect(backend.resumeCount, 1);
+      expect(backend.volumeCalls.last, closeTo(.72, 1e-10));
 
-    audio.dispose();
-    game.dispose();
-  });
+      audio.dispose();
+      game.dispose();
+    },
+  );
 
-  test('cold load credits offline production once and emits a one-shot cue',
-      () async {
-    final leftAt = DateTime.now().millisecondsSinceEpoch - 3600000;
-    SharedPreferences.setMockInitialValues({
-      'save-v1': jsonEncode({
-        'offlineAt': leftAt,
-        'offlineRate': '26800',
-        'remainder': '0',
-      }),
-    });
-    final game = await GameController.load();
-    final credited = game.available;
-    expect(credited, greaterThan(BigInt.zero));
-    expect(game.consumeReturnAudioCue(), isTrue);
-    expect(game.consumeReturnAudioCue(), isFalse);
-    game.resume();
-    expect(game.available, credited);
-    game.dispose();
-  });
+  test(
+    'cold load credits offline production once and emits a one-shot cue',
+    () async {
+      final leftAt = DateTime.now().millisecondsSinceEpoch - 3600000;
+      SharedPreferences.setMockInitialValues({
+        'save-v1': jsonEncode({
+          'offlineAt': leftAt,
+          'offlineRate': '26800',
+          'remainder': '0',
+        }),
+      });
+      final game = await GameController.load();
+      final credited = game.available;
+      expect(credited, greaterThan(BigInt.zero));
+      expect(game.consumeReturnAudioCue(), isTrue);
+      expect(game.consumeReturnAudioCue(), isFalse);
+      game.resume();
+      expect(game.available, credited);
+      game.dispose();
+    },
+  );
 
   test('backend failures never prevent an interrupted game action', () async {
     final backend = _FakeAudioBackend()
@@ -314,7 +343,7 @@ void main() {
 
 class _MemoryAudioSettingsStore implements AudioSettingsStore {
   _MemoryAudioSettingsStore([Map<String, Object>? initial])
-      : values = {...?initial};
+    : values = {...?initial};
   final Map<String, Object> values;
 
   @override

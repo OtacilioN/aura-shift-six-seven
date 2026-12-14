@@ -107,7 +107,7 @@ P01 e P02 podem começar imediatamente em paralelo. As demais rodadas seguem as 
 
 ### P05 — Direção visual, Mascote e bíblia de assets
 
-- **Objetivo:** fechar uma identidade original, marcante e produzível com o pseudo-rig Canvas já planejado.
+- **Objetivo:** fechar uma identidade original, marcante e produzível com o pseudo-rig já planejado.
 - **Entregáveis:** linguagem gráfica, referências permitidas e proibidas, paleta-base, progressão cromática, character sheet, mãos, identidade dos Ramos, cinco concept sheets de Transformação, Aura, fundos, Selos 67, slots de Aparência, pivôs, camadas, formatos, dimensões e inventário de assets.
 - **Critério de saída:** o estilo está aprovado; Mascote e Transformações são reconhecíveis; cada asset possui especificação de produção e alternativa reduzida quando aplicável.
 - **Dependências:** P01, P03 e os territórios de conteúdo de P04.

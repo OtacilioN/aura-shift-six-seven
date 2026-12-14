@@ -17,9 +17,9 @@
 
 O áudio de runtime contém sete faixas Ogg/Vorbis e 35 SFX WAV PCM16: 42 assets
 obrigatórios, sem condicionais. Os WAVs selecionados são preservados como fontes
-PCM24/44,1 kHz e derivados para masters PCM24/48 kHz a `-16 LUFS-I`. A abertura
-sorteia uma das sete faixas; ela permanece em loop até a próxima troca de menu,
-que avança a shuffle bag com crossfade de `1 s`. Os nove Ogg e masters do lote procedural v1, bem como
+PCM24/44,1 kHz e derivados para masters PCM24/48 kHz a `-16 LUFS-I`. `Boss
+Shift` abre a playlist de voz única; as outras seis avançam por posição/conclusão
+com crossfade de `1 s`. Os nove Ogg e masters do lote procedural v1, bem como
 as seis demos não selecionadas, foram removidos como resíduos: não eram
 declarados no `pubspec.yaml` nem entravam no APK. Os manifests históricos ficam
 preservados como metadados de auditoria.
@@ -92,14 +92,13 @@ rig. O relatório consolidado está em
 
 ## Gates que continuam físicos ou de publicação
 
-- shuffle por menu/crossfade, latência, foco, anúncio, background e retomada no Android;
+- playlist/crossfade, latência, foco, anúncio, background e retomada no Android;
 - termos comerciais do ChatGPT, prompt/modelo quando recuperáveis, similaridade e fadiga;
 - máscaras do adaptive icon, splash e safe areas em aparelhos reais;
 - árabe/japonês, reflow e escala de texto a 200% no app;
 - identidade de publicação, assinatura e configuração dos SDKs externos.
 
-As sete músicas não possuem markers embutidos, mas o player as executa em loop
-por menu; os gates relevantes são repetição perceptível, crossfade de troca e
-retomada em aparelho. Os 35 SFX WAV continuam sample-exact na evidência herdada.
-A promoção não sobrescreve o candidato v1: o script deriva o manifesto v2 da
-nova decisão e mantém pendências jurídicas/físicas no índice de produção.
+As sete músicas são `non-loop`; o gate relevante é o crossfade em aparelho, não
+o seam repetido do lote antigo. Os 35 SFX WAV continuam sample-exact na evidência
+herdada. A promoção não sobrescreve o candidato v1: o script deriva o manifesto
+v2 da nova decisão e mantém pendências jurídicas/físicas no índice de produção.

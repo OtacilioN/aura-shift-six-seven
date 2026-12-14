@@ -1,8 +1,8 @@
 # Art validation report
 
-Result: **PASS**
-Manifest: `assets/manifests/art-manifest-v1.json`
-Entries: `203`
+Result: **PASS**  
+Manifest: `assets/manifests/art-manifest-v1.json`  
+Entries: `203`  
 Status: `candidate-reviewed`
 
 - PASS — `manifest-schema-counts-and-unique-ids`

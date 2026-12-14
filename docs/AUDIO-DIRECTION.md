@@ -189,7 +189,7 @@ Som nunca determina timing econômico. Se um arquivo não carregar ou o app esti
 | fonte musical preservada | WAV PCM | `44,1 kHz / 24-bit` | estéreo | cópia byte a byte do arquivo selecionado |
 | master musical derivado | WAV PCM | `48 kHz / 24-bit` | estéreo | resample 160/147 e atenuação para `-16 LUFS-I` |
 | SFX master | WAV PCM | `48 kHz / 24-bit` | mono preferencial | cauda completa |
-| runtime música | Ogg Vorbis | `48 kHz`, qualidade alvo `q6` | estéreo | faixa completa sem marker; loop controlado pelo player |
+| runtime música | Ogg Vorbis | `48 kHz`, qualidade alvo `q6` | estéreo | faixa completa `non-loop` |
 | runtime SFX | Ogg Vorbis ou WAV | `48 kHz` | mono preferencial | escolher por latência/tamanho na prova |
 
 Não usar MP3 em loops por padding. O codec final de SFX é decidido por teste de latência no Android, sem mudar IDs.
@@ -223,14 +223,14 @@ A auditoria compara impressão global, ritmo, motivo, harmonia, arranjo, timbre 
 
 ## Inventário e gate
 
-`AUDIO-INVENTORY.md` lista todos os IDs, masters, exports, conjunto elegível,
+`AUDIO-INVENTORY.md` lista todos os IDs, masters, exports, ordem da playlist,
 variações e registros. Planejamento fechado não equivale a pacote produzido. O
 gate de integração exige arquivo real, fonte, hash e decisão humana; licença,
 similaridade e aparelho continuam gates de publicação separados.
 
 ## Riscos residuais
 
-- clique perceptível na repetição ou no crossfade disparado por troca de menu;
+- atraso ou duplicação de callbacks entre posição, conclusão e crossfade;
 - latência de SFX Ogg em aparelhos modestos;
 - inconsistência de loudness entre alto-falantes fabricantes;
 - fadiga de Six/Seven em cadências extremas;

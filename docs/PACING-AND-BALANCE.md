@@ -1,6 +1,6 @@
 # Aura Shift: Six Seven — Cadência e Plano de Balanceamento
 
-> Status: marcos, perfis, curvas, parâmetros e tolerâncias de `balance-gate-v1` definidos; a execução integral e seus resultados permanecem pendentes.
+> Status: marcos, perfis, curvas, parâmetros e tolerâncias `balance-gate-v1` aprovados; resultados ainda serão simulados.
 
 ## Objetivo
 

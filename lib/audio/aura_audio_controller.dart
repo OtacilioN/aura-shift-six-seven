@@ -48,13 +48,13 @@ class AuraAudioController extends ChangeNotifier {
     required bool available,
     required Random random,
     int Function()? nowMillis,
-  })  : _catalog = catalog,
-        _backend = backend,
-        _store = store,
-        _available = available,
-        _sixBag = ShuffleBag<String>(AudioIds.six, random: random),
-        _sevenBag = ShuffleBag<String>(AudioIds.seven, random: random),
-        _nowMillisOverride = nowMillis {
+  }) : _catalog = catalog,
+       _backend = backend,
+       _store = store,
+       _available = available,
+       _sixBag = ShuffleBag<String>(AudioIds.six, random: random),
+       _sevenBag = ShuffleBag<String>(AudioIds.seven, random: random),
+       _nowMillisOverride = nowMillis {
     _soundtrackBag = ShuffleBag<String>(AudioIds.soundtrack, random: random);
     // Sample the session order at app launch, including the opening track.
     _selectedMusicId = _soundtrackBag.next();
@@ -89,12 +89,14 @@ class AuraAudioController extends ChangeNotifier {
       } catch (_) {
         // The original initialization failure is the actionable error.
       }
-      FlutterError.reportError(FlutterErrorDetails(
-        exception: error,
-        stack: stackTrace,
-        library: 'aura audio',
-        context: ErrorDescription('while initializing optional game audio'),
-      ));
+      FlutterError.reportError(
+        FlutterErrorDetails(
+          exception: error,
+          stack: stackTrace,
+          library: 'aura audio',
+          context: ErrorDescription('while initializing optional game audio'),
+        ),
+      );
     }
     return AuraAudioController._(
       catalog: catalog,
@@ -258,25 +260,29 @@ class AuraAudioController extends ChangeNotifier {
 
   void recordCycle(CycleFamily family, {int? nowMillis}) {
     if (family == CycleFamily.six) {
-      unawaited(_play(
-        _sixBag.next(),
-        const VoiceRequest(
-          bus: AudioBus.cycle,
-          priority: 20,
-          cycleFamily: CycleFamily.six,
+      unawaited(
+        _play(
+          _sixBag.next(),
+          const VoiceRequest(
+            bus: AudioBus.cycle,
+            priority: 20,
+            cycleFamily: CycleFamily.six,
+          ),
         ),
-      ));
+      );
       return;
     }
 
-    unawaited(_play(
-      _sevenBag.next(),
-      const VoiceRequest(
-        bus: AudioBus.cycle,
-        priority: 30,
-        cycleFamily: CycleFamily.seven,
+    unawaited(
+      _play(
+        _sevenBag.next(),
+        const VoiceRequest(
+          bus: AudioBus.cycle,
+          priority: 30,
+          cycleFamily: CycleFamily.seven,
+        ),
       ),
-    ));
+    );
     _pulseMusicDuck(
       factor: .8413951416, // -1.5 dB
       duration: const Duration(milliseconds: 80),
@@ -294,9 +300,9 @@ class AuraAudioController extends ChangeNotifier {
   Future<void> playUiClose() => _playUi(AudioIds.uiClose, priority: 12);
   Future<void> playUiError() => _playUi(AudioIds.uiError, priority: 22);
   Future<void> playToggle(bool enabled) => _playUi(
-        enabled ? AudioIds.uiToggleOn : AudioIds.uiToggleOff,
-        priority: 14,
-      );
+    enabled ? AudioIds.uiToggleOn : AudioIds.uiToggleOff,
+    priority: 14,
+  );
 
   Future<void> playPurchaseResult({
     required bool success,
@@ -308,10 +314,12 @@ class AuraAudioController extends ChangeNotifier {
       await _playUi(AudioIds.shopUnavailable, priority: 25);
       return;
     }
-    unawaited(_playUi(
-      quantity == 1 ? AudioIds.shopPurchase : AudioIds.shopBatch,
-      priority: 25,
-    ));
+    unawaited(
+      _playUi(
+        quantity == 1 ? AudioIds.shopPurchase : AudioIds.shopBatch,
+        priority: 25,
+      ),
+    );
     if (unlockedAppearance) {
       unawaited(_playUi(AudioIds.shopUnlock, priority: 35));
     }
@@ -321,9 +329,9 @@ class AuraAudioController extends ChangeNotifier {
   }
 
   Future<void> playCollectionChange({required bool hidden}) => _playUi(
-        hidden ? AudioIds.collectionHide : AudioIds.collectionEquip,
-        priority: 24,
-      );
+    hidden ? AudioIds.collectionHide : AudioIds.collectionEquip,
+    priority: 24,
+  );
 
   Future<void> playAscension() => _playEvent(AudioIds.ascension, priority: 100);
   void prepareAscension() => _suppressNextAchievement = true;
@@ -389,20 +397,24 @@ class AuraAudioController extends ChangeNotifier {
   Future<void> setMusicVolume(double value) async {
     _musicVolume = value.clamp(0, 1);
     notifyListeners();
-    unawaited(_guardSetting(
-      () => _store.writeDouble(_musicVolumeKey, _musicVolume),
-      'persisting music volume',
-    ));
+    unawaited(
+      _guardSetting(
+        () => _store.writeDouble(_musicVolumeKey, _musicVolume),
+        'persisting music volume',
+      ),
+    );
     await _applyMusicVolume();
   }
 
   Future<void> setEffectsVolume(double value) async {
     _effectsVolume = value.clamp(0, 1);
     notifyListeners();
-    unawaited(_guardSetting(
-      () => _store.writeDouble(_effectsVolumeKey, _effectsVolume),
-      'persisting effects volume',
-    ));
+    unawaited(
+      _guardSetting(
+        () => _store.writeDouble(_effectsVolumeKey, _effectsVolume),
+        'persisting effects volume',
+      ),
+    );
     if (_effectsVolume == 0) await _stopEffects();
   }
 
@@ -410,10 +422,12 @@ class AuraAudioController extends ChangeNotifier {
     if (_musicMuted == value) return;
     _musicMuted = value;
     notifyListeners();
-    unawaited(_guardSetting(
-      () => _store.writeBool(_musicMutedKey, value),
-      'persisting music mute',
-    ));
+    unawaited(
+      _guardSetting(
+        () => _store.writeBool(_musicMutedKey, value),
+        'persisting music mute',
+      ),
+    );
     if (value) {
       _musicRequest++;
       await _guardBackend(_backend.pauseMusic, 'muting music');
@@ -431,10 +445,12 @@ class AuraAudioController extends ChangeNotifier {
     if (_effectsMuted == value) return;
     _effectsMuted = value;
     notifyListeners();
-    unawaited(_guardSetting(
-      () => _store.writeBool(_effectsMutedKey, value),
-      'persisting effects mute',
-    ));
+    unawaited(
+      _guardSetting(
+        () => _store.writeBool(_effectsMutedKey, value),
+        'persisting effects mute',
+      ),
+    );
     if (value) await _stopEffects();
   }
 
@@ -448,7 +464,8 @@ class AuraAudioController extends ChangeNotifier {
     }
     if (_effectsMuted) return;
     await playToggle(false);
-    final duration = _catalog?[AudioIds.uiToggleOff].duration ??
+    final duration =
+        _catalog?[AudioIds.uiToggleOff].duration ??
         const Duration(milliseconds: 140);
     await Future<void>.delayed(duration);
     if (generation == _effectsToggleGeneration) {
@@ -461,18 +478,15 @@ class AuraAudioController extends ChangeNotifier {
   double get _effectiveMusicVolume => _musicMuted
       ? 0
       : _musicVolume *
-          (_duckDepth > 0 ? _dialogDuck : 1) *
-          _transientDuckFactor;
+            (_duckDepth > 0 ? _dialogDuck : 1) *
+            _transientDuckFactor;
 
   double get _transientDuckFactor => _transientDucks.values.fold<double>(
-        1,
-        (current, factor) => min(current, factor),
-      );
+    1,
+    (current, factor) => min(current, factor),
+  );
 
-  void _pulseMusicDuck({
-    required double factor,
-    required Duration duration,
-  }) {
+  void _pulseMusicDuck({required double factor, required Duration duration}) {
     if (!_canPlay || _musicMuted || _effectsMuted || _effectsVolume <= 0) {
       return;
     }
@@ -562,9 +576,7 @@ class AuraAudioController extends ChangeNotifier {
       const steps = 8;
       for (var step = 1; step <= steps; step++) {
         if (generation != _volumeGeneration || !_canPlay) return;
-        await _backend.setMusicVolume(
-          _effectiveMusicVolume * step / steps,
-        );
+        await _backend.setMusicVolume(_effectiveMusicVolume * step / steps);
         await Future<void>.delayed(const Duration(milliseconds: 50));
       }
     } catch (error, stackTrace) {
@@ -572,10 +584,8 @@ class AuraAudioController extends ChangeNotifier {
     }
   }
 
-  Future<void> _playUi(String id, {required int priority}) => _play(
-        id,
-        VoiceRequest(bus: AudioBus.ui, priority: priority),
-      );
+  Future<void> _playUi(String id, {required int priority}) =>
+      _play(id, VoiceRequest(bus: AudioBus.ui, priority: priority));
 
   Future<void> _playEvent(String id, {required int priority}) {
     if (priority >= 88) {
@@ -584,10 +594,7 @@ class AuraAudioController extends ChangeNotifier {
         duration: const Duration(milliseconds: 1200),
       );
     }
-    return _play(
-      id,
-      VoiceRequest(bus: AudioBus.event, priority: priority),
-    );
+    return _play(id, VoiceRequest(bus: AudioBus.event, priority: priority));
   }
 
   Future<void> _play(String id, VoiceRequest request) async {
@@ -621,10 +628,12 @@ class AuraAudioController extends ChangeNotifier {
         return;
       }
       _voiceHandles[reservation.token] = handle;
-      unawaited(handle.completed.whenComplete(() {
-        _voiceHandles.remove(reservation.token);
-        _voices.release(reservation.token);
-      }));
+      unawaited(
+        handle.completed.whenComplete(() {
+          _voiceHandles.remove(reservation.token);
+          _voices.release(reservation.token);
+        }),
+      );
     } catch (error, stackTrace) {
       _voices.release(reservation.token);
       _reportAudioError(error, stackTrace, 'playing $id');
@@ -638,7 +647,8 @@ class AuraAudioController extends ChangeNotifier {
     _voices.clear();
     await Future.wait([
       ...handles.map(
-          (handle) => _guardBackend(handle.stop, 'stopping an audio voice')),
+        (handle) => _guardBackend(handle.stop, 'stopping an audio voice'),
+      ),
       _guardBackend(_backend.stopSounds, 'stopping sound effects'),
     ]);
   }
@@ -668,12 +678,14 @@ class AuraAudioController extends ChangeNotifier {
   }
 
   void _reportAudioError(Object error, StackTrace stackTrace, String context) {
-    FlutterError.reportError(FlutterErrorDetails(
-      exception: error,
-      stack: stackTrace,
-      library: 'aura audio',
-      context: ErrorDescription('while $context'),
-    ));
+    FlutterError.reportError(
+      FlutterErrorDetails(
+        exception: error,
+        stack: stackTrace,
+        library: 'aura audio',
+        context: ErrorDescription('while $context'),
+      ),
+    );
   }
 
   Future<void> _guardBackend(
@@ -690,8 +702,7 @@ class AuraAudioController extends ChangeNotifier {
   Future<void> _guardSetting(
     Future<void> Function() operation,
     String context,
-  ) =>
-      _guardBackend(operation, context);
+  ) => _guardBackend(operation, context);
 
   @override
   void dispose() {

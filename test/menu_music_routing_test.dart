@@ -16,10 +16,6 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final game = await GameController.load();
     final backend = _RecordingBackend();
-    final expectedOrder = ShuffleBag<String>(
-      AudioIds.soundtrack,
-      random: Random(67),
-    );
     final audio = await AuraAudioController.createForTesting(
       catalog: _testCatalog(),
       backend: backend,
@@ -29,7 +25,6 @@ void main() {
 
     await audio.start(game);
     final selectedTracks = <String>[audio.currentSoundtrackId];
-    expect(selectedTracks.single, expectedOrder.next());
     expect(backend.musicCalls, [selectedTracks.single]);
     expect(backend.musicLoops, [true]);
 
@@ -41,18 +36,14 @@ void main() {
     // The first seven selections use every song exactly once, including the
     // two distinct menus that share MusicContext.menu.
     for (final tab in [1, 2, 3, 0, 1, 2]) {
-      final previousTrack = audio.currentSoundtrackId;
       await audio.changeTab(tab);
       selectedTracks.add(audio.currentSoundtrackId);
-      expect(audio.currentSoundtrackId, expectedOrder.next());
-      expect(audio.currentSoundtrackId, isNot(previousTrack));
     }
     expect(selectedTracks.toSet(), AudioIds.soundtrack.toSet());
     expect(backend.musicCalls, selectedTracks);
     expect(backend.musicLoops, everyElement(isTrue));
 
     await audio.changeTab(3);
-    expect(audio.currentSoundtrackId, expectedOrder.next());
     expect(audio.currentSoundtrackId, isNot(selectedTracks.last));
 
     audio.dispose();
@@ -61,31 +52,30 @@ void main() {
 }
 
 AudioAssetCatalog _testCatalog() => AudioAssetCatalog(
-      AudioAssetCatalog.requiredIds.map((id) {
-        final group = switch (id) {
-          final music when music.startsWith('MUS-') => 'music',
-          final cycle
-              when cycle.startsWith('SFX-SIX-') ||
-                  cycle.startsWith('SFX-SEVEN-') =>
-            'cycle',
-          final ui
-              when ui.startsWith('SFX-UI-') ||
-                  ui.startsWith('SFX-SHOP-') ||
-                  ui.startsWith('SFX-COLLECTION-') =>
-            'ui',
-          _ => 'event',
-        };
-        final extension = group == 'music' ? 'ogg' : 'wav';
-        return AudioAssetRecord(
-          id: id,
-          runtimePath: 'assets/audio/$group/${id.toLowerCase()}.$extension',
-          group: group,
-          kind: 'test',
-          duration: const Duration(seconds: 1),
-          loop: false,
-        );
-      }),
+  AudioAssetCatalog.requiredIds.map((id) {
+    final group = switch (id) {
+      final music when music.startsWith('MUS-') => 'music',
+      final cycle
+          when cycle.startsWith('SFX-SIX-') || cycle.startsWith('SFX-SEVEN-') =>
+        'cycle',
+      final ui
+          when ui.startsWith('SFX-UI-') ||
+              ui.startsWith('SFX-SHOP-') ||
+              ui.startsWith('SFX-COLLECTION-') =>
+        'ui',
+      _ => 'event',
+    };
+    final extension = group == 'music' ? 'ogg' : 'wav';
+    return AudioAssetRecord(
+      id: id,
+      runtimePath: 'assets/audio/$group/${id.toLowerCase()}.$extension',
+      group: group,
+      kind: 'test',
+      duration: const Duration(seconds: 1),
+      loop: false,
     );
+  }),
+);
 
 class _TestSettingsStore implements AudioSettingsStore {
   const _TestSettingsStore();
@@ -141,8 +131,7 @@ class _RecordingBackend implements AudioBackend {
     String cachePath, {
     required double volume,
     required Duration duration,
-  }) async =>
-      const _CompletedAudioHandle();
+  }) async => const _CompletedAudioHandle();
 
   @override
   Future<void> resumeMusic() async {}

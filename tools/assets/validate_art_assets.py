@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import re
 import shutil
 import struct
@@ -250,6 +251,89 @@ def validate_skin_matrix(records: list[dict[str, Any]]) -> None:
                 raise ValidationError(f"missing reducedId target for {record['manifestId']}")
 
 
+def validate_character_geometry(root: Path, records: list[dict[str, Any]]) -> None:
+    by_id = {record["manifestId"]: record for record in records}
+    expressions = ("neutral", "focus", "satisfaction", "surprise", "celebration")
+    for expression in expressions:
+        eyes = by_id[f"chr_eye_{expression}"]
+        mouth = by_id[f"chr_mouth_{expression}"]
+        if eyes.get("attachmentId") != "FACE_EYES" or eyes.get("attachmentStage") != [512, 330]:
+            raise ValidationError(f"invalid eye attachment for {expression}")
+        if mouth.get("attachmentId") != "FACE_MOUTH" or mouth.get("attachmentStage") != [512, 402]:
+            raise ValidationError(f"invalid mouth attachment for {expression}")
+        if eyes.get("attachmentStage") == mouth.get("attachmentStage"):
+            raise ValidationError(f"eyes and mouth share attachment for {expression}")
+        if eyes.get("logicalSizeStagePx") != [256, 256] or mouth.get("logicalSizeStagePx") != [256, 256]:
+            raise ValidationError(f"invalid face logical size for {expression}")
+
+    expected_hands = {
+        "chr_hand_l": {
+            "attachmentId": "WRIST_L",
+            "visualCenterPx": [256, 292],
+            "poseAttachments": {"neutral": [350, 575], "six": [350, 500], "seven": [350, 650]},
+            "poseAnglesDegrees": {"neutral": 0, "six": 8, "seven": 10},
+        },
+        "chr_hand_r": {
+            "attachmentId": "WRIST_R",
+            "visualCenterPx": [258, 304],
+            "poseAttachments": {"neutral": [674, 575], "six": [674, 650], "seven": [674, 500]},
+            "poseAnglesDegrees": {"neutral": 0, "six": -10, "seven": -8},
+        },
+    }
+    centers: dict[tuple[str, str], tuple[float, float]] = {}
+    for asset_id, expected in expected_hands.items():
+        record = by_id[asset_id]
+        for key, value in expected.items():
+            if record.get(key) != value:
+                raise ValidationError(f"invalid {key} for {asset_id}: {record.get(key)} != {value}")
+        logical = record.get("logicalSizeStagePx")
+        if logical != [512, 512]:
+            raise ValidationError(f"invalid hand logical size: {asset_id}")
+        for pose in ("six", "seven"):
+            attachment = record["poseAttachments"][pose]
+            angle = math.radians(record["poseAnglesDegrees"][pose])
+            local_x = record["visualCenterPx"][0] - record["pivot"][0] * logical[0]
+            local_y = record["visualCenterPx"][1] - record["pivot"][1] * logical[1]
+            center = (
+                attachment[0] + local_x * math.cos(angle) - local_y * math.sin(angle),
+                attachment[1] + local_x * math.sin(angle) + local_y * math.cos(angle),
+            )
+            centers[(asset_id, pose)] = center
+            if not (96 <= center[0] <= 928 and 96 <= center[1] <= 928):
+                raise ValidationError(f"hand center leaves safe stage: {asset_id}/{pose} -> {center}")
+    if not centers[("chr_hand_l", "six")][1] < centers[("chr_hand_l", "seven")][1]:
+        raise ValidationError("left hand does not move high Six -> low Seven")
+    if not centers[("chr_hand_r", "seven")][1] < centers[("chr_hand_r", "six")][1]:
+        raise ValidationError("right hand does not move high Seven -> low Six")
+
+    for asset_id, attachment, endpoint in (
+        ("chr_arm_l", [365, 438], [180, 394]),
+        ("chr_arm_r", [659, 438], [332, 394]),
+    ):
+        record = by_id[asset_id]
+        if record.get("attachmentStage") != attachment or record.get("endpointPx") != endpoint:
+            raise ValidationError(f"invalid arm anchor/endpoint: {asset_id}")
+
+    qa_expectations = {
+        "chr_composite_qa": ("golden_six_runtime", "golden_seven_runtime"),
+        "chr_silhouette_test": ("silhouette_full_runtime", "silhouette_ten_percent_runtime", "golden_48px_runtime"),
+        "chr_concept_sheet": (
+            "view_front_neutral", "view_front_six", "view_front_seven",
+            "view_three_quarter_left", "view_profile_technical",
+            "view_silhouette_ten_percent",
+        ),
+    }
+    for qa_id, group_ids in qa_expectations.items():
+        record = by_id[qa_id]
+        if record.get("compositionContract") != "runtime-sprites-pivots-attachments-v3":
+            raise ValidationError(f"invalid QA composition contract: {qa_id}")
+        source = json.loads((root / record["sourcePath"]).read_text(encoding="utf-8"))
+        views = source.get("views", [])
+        for group_id in group_ids:
+            if group_id not in views:
+                raise ValidationError(f"QA source {qa_id} missing required view {group_id}")
+
+
 def validate_manifest(root: Path, manifest: dict[str, Any]) -> list[str]:
     checks: list[str] = []
     if manifest.get("schemaVersion") != "art-manifest-v1":
@@ -409,9 +493,9 @@ def validation_report(manifest: dict[str, Any], checks: list[str], deterministic
     largest = max(runtime_records, key=lambda item: item["runtimeBytes"])
     return f"""# Art validation report
 
-Result: **PASS**
-Manifest: `assets/manifests/art-manifest-v1.json`
-Entries: `{manifest['assetCount']}`
+Result: **PASS**  
+Manifest: `assets/manifests/art-manifest-v1.json`  
+Entries: `{manifest['assetCount']}`  
 Status: `candidate-reviewed`
 
 {rows}
